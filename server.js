@@ -628,6 +628,12 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
       return res.end(PAGE);
     }
+    if (m === 'GET' && p === '/.well-known/assetlinks.json') { // связь сайта с Android-приложением
+      let body;
+      try { body = fs.readFileSync(path.join(__dirname, 'assetlinks.json')); } catch { throw httpErr(404, 'Не найдено'); }
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+      return res.end(body);
+    }
     if (m === 'GET' && ASSETS[p]) {
       res.writeHead(200, { 'Content-Type': ASSETS[p][0], 'Cache-Control': p === '/sw.js' ? 'no-cache' : 'public, max-age=86400' });
       return res.end(ASSETS[p][1]);

@@ -122,6 +122,11 @@ button { cursor: pointer; }
 .price { font-weight: 700; font-size: 1.15rem; }
 .gift .primary { width: 100%; }
 .gift .sub { margin: 0; color: var(--muted); font-size: .9rem; min-height: 1.2em; }
+.mygifts { width: 100%; max-width: 320px; display: grid; gap: 8px; text-align: left; }
+.mg-title { margin: 0; font-weight: 600; }
+.mg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
+.mg-item { display: grid; justify-items: center; gap: 4px; font-size: .78rem; text-align: center; color: var(--muted); }
+.mg-item img { width: 100%; max-width: 88px; height: auto; aspect-ratio: 1; border-radius: 12px; background: #000; object-fit: cover; }
 @media (max-width: 720px) {
   #app { grid-template-columns: 1fr; }
   #chat { display: none; }
@@ -186,6 +191,10 @@ button { cursor: pointer; }
         <div class="menu">
           <button data-go="market">🎁 Маркет <em id="giftCount"></em></button>
           <button data-go="settings">⚙️ Настройки</button>
+        </div>
+        <div class="mygifts" id="myGifts" hidden>
+          <p class="mg-title">Мои подарки</p>
+          <div class="mg-grid" id="giftGrid"></div>
         </div>
         <button class="link" id="logout">Выйти</button>
       </div>
@@ -530,6 +539,16 @@ function renderMarket() {
   $('#stars').textContent = fmtStars(me.stars || 0);
   $('#giftCount').textContent = me.gifts ? '× ' + me.gifts : '';
   $('#buyGift').disabled = (me.stars || 0) < GIFT_PRICE;
+  renderGifts();
+}
+const GIFTS = { 'blue-gift': { name: 'Синий подарок', img: '/gift-blue.jpg' } };
+function renderGifts() {
+  const list = me.giftList || [];
+  $('#myGifts').hidden = !list.length;
+  $('#giftGrid').replaceChildren(...list.map((g) => {
+    const info = GIFTS[g.item] || GIFTS['blue-gift'];
+    return h('div', { className: 'mg-item' }, h('img', { src: info.img, alt: info.name }), h('span', { textContent: info.name }));
+  }));
 }
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => showTab(b.dataset.go)));
 $('#marketBack').onclick = () => showTab('profile');
@@ -537,7 +556,7 @@ $('#buyGift').onclick = async () => {
   $('#buyGift').disabled = true;
   try {
     const u = await api('/api/market/buy', { method: 'POST', body: JSON.stringify({ item: 'blue-gift' }) });
-    me.stars = u.stars; me.gifts = u.gifts;
+    me.stars = u.stars; me.gifts = u.gifts; me.giftList = u.giftList;
     $('#giftMsg').textContent = 'Подарок куплен и лежит у вас.';
   } catch (err) { $('#giftMsg').textContent = err.message; }
   renderMarket();
@@ -632,7 +651,7 @@ async function init() {
 
 const httpErr = (status, message) => Object.assign(new Error(message), { status });
 const pub = (u) => ({ id: u.id, username: u.username, num: u.num || null });
-const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length }); // то, что видит только владелец
+const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length, giftList: u.gifts }); // то, что видит только владелец
 const userById = (id) => db.users.find((u) => u.id === id);
 
 // ---------- Пароли и токены ----------

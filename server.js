@@ -93,6 +93,8 @@ button { cursor: pointer; }
 #tabs button[aria-current="page"] { background: rgba(90,169,255,.2); color: #5aa9ff; }
 #tabs svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ava { width: 26px; height: 26px; border-radius: 50%; background: var(--sea); color: #fff; display: grid; place-items: center; font-size: .8rem; font-weight: 700; }
+.ava.ghost { background: var(--line); }
+.primary.danger { background: var(--buoy); }
 .ava.big { width: 96px; height: 96px; font-size: 2.4rem; }
 .ava.row { width: 46px; height: 46px; font-size: 1.15rem; }
 #list .ava.row, #contacts .ava.row { grid-row: span 2; }
@@ -199,6 +201,8 @@ button { cursor: pointer; }
           <button type="button" class="primary" id="admReset">Сбросить пароль</button>
           <label class="field">Звёзды (можно с минусом)<input id="admStars" type="number" inputmode="numeric"></label>
           <button type="button" class="primary" id="admGive">Изменить звёзды</button>
+          <button type="button" class="primary danger" id="admBan">Забанить</button>
+          <button type="button" class="primary" id="admUnban">Разбанить</button>
           <p class="sub" id="admMsg"></p>
         </div>
       </div>
@@ -354,9 +358,9 @@ $('#logout').onclick = logout;
 // ---------- Список чатов ----------
 const SAVED = 'Избранное';
 const BOOKMARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>';
-function avatar(name, saved) {
-  const el = h('span', { className: 'ava row' + (saved ? ' saved' : '') });
-  if (saved) el.innerHTML = BOOKMARK; else el.textContent = name.trim().charAt(0).toUpperCase();
+function avatar(name, saved, banned) {
+  const el = h('span', { className: 'ava row' + (saved ? ' saved' : '') + (banned ? ' ghost' : '') });
+  if (saved) el.innerHTML = BOOKMARK; else el.textContent = banned ? '👻' : name.trim().charAt(0).toUpperCase();
   return el;
 }
 function renderList(items, isSearch = false) {
@@ -374,13 +378,13 @@ function renderList(items, isSearch = false) {
       ? (c.last_sender === me.id && !saved ? 'Вы: ' : '') + c.last_body
       : (saved ? 'Заметки и сообщения для себя' : (c.num ? '№ ' + fmtNum(c.num) : ''));
     const btn = h('button', { className: active && active.id === c.id ? 'on' : '' },
-      saved ? avatar(name, saved) : profAva(avatar(name, saved), c.id),
+      saved ? avatar(name, saved) : profAva(avatar(name, false, c.banned), c.id),
       h('span', { className: 'name' }, name, admTag(!saved && c.admin)),
       h('span', { className: 'when', textContent: c.last_at ? fmtWhen(c.last_at) : '' }),
       h('span', { className: 'preview', textContent: preview }),
       c.unread ? h('span', { className: 'badge', textContent: c.unread }) : h('span'),
     );
-    btn.onclick = () => { $('#search').value = ''; openChat({ id: c.id, username: name, admin: c.admin }); renderList(convs); };
+    btn.onclick = () => { $('#search').value = ''; openChat({ id: c.id, username: name, admin: c.admin, banned: c.banned }); renderList(convs); };
     ul.append(h('li', {}, btn));
   }
   if (isSearch && !items.length) ul.append(h('li', { className: 'empty', textContent: 'Никого не найдено' }));
@@ -428,6 +432,7 @@ function updateStatus() {
   if (!active) return;
   const s = $('#status');
   if (active.id === me.id) { s.textContent = 'Сообщения для себя'; s.className = ''; return; }
+  if (active.banned) { s.textContent = ''; s.className = ''; return; }
   const isTyping = typingFrom === active.id;
   s.textContent = isTyping ? 'печатает…' : online.has(active.id) ? 'в сети' : 'не в сети';
   s.className = isTyping || online.has(active.id) ? 'on' : '';
@@ -436,7 +441,7 @@ function updateStatus() {
 async function openChat(peer) {
   active = peer;
   $('#app').classList.add('chat-open');
-  $('#chatHead').hidden = false; $('#composer').hidden = false;
+  $('#chatHead').hidden = false; $('#composer').hidden = !!peer.banned;
   $('#giftBtn').hidden = peer.id === me.id;
   $('#peerName').replaceChildren(peer.username, admTag(peer.admin && peer.id !== me.id));
   $('#msgs').className = peer.id === me.id ? 'saved' : '';
@@ -524,6 +529,15 @@ function handle(d) {
     d.online ? online.add(d.userId) : online.delete(d.userId); updateStatus();
   } else if (d.type === 'online') {
     online = new Set(d.ids); updateStatus();
+  } else if (d.type === 'user') {
+    const u = d.user, c = convs.find((x) => x.id === u.id);
+    if (c) { Object.assign(c, { username: u.username, admin: u.admin, banned: !!u.banned, num: u.num }); if (!$('#search').value) renderList(convs); }
+    if (active && active.id === u.id) {
+      Object.assign(active, { username: u.username, admin: u.admin, banned: !!u.banned });
+      $('#composer').hidden = !!active.banned;
+      $('#peerName').replaceChildren(active.username, admTag(active.admin));
+      updateStatus();
+    }
   } else if (d.type === 'error') {
     alert(d.error);
   }
@@ -660,6 +674,7 @@ async function openUser(id) {
   try {
     const u = await api('/api/users/' + id);
     if (req !== userReq) return;
+    if (u.banned) { box.replaceChildren(h('span', { className: 'ava big ghost', textContent: '👻' }), h('strong', { className: 'uname', textContent: u.username })); return; }
     const list = u.giftList || [];
     box.replaceChildren(
       h('span', { className: 'ava big', textContent: u.username.trim().charAt(0).toUpperCase() }),
@@ -694,6 +709,8 @@ async function adm(path, body) {
   } catch (err) { $('#admMsg').textContent = err.message; }
 }
 $('#admReset').onclick = () => adm('/api/admin/password', { username: $('#admName').value, password: $('#admPass').value });
+$('#admBan').onclick = () => { const n = $('#admName').value.trim(); if (n && confirm('Забанить ' + n + '?')) adm('/api/admin/ban', { username: n }); };
+$('#admUnban').onclick = () => adm('/api/admin/unban', { username: $('#admName').value });
 $('#admGive').onclick = () => adm('/api/admin/stars', { username: $('#admName').value, amount: $('#admStars').value });
 $('#buyGift').onclick = async () => {
   $('#buyGift').disabled = true;
@@ -794,7 +811,10 @@ async function init() {
 }
 
 const httpErr = (status, message) => Object.assign(new Error(message), { status });
-const pub = (u) => ({ id: u.id, username: u.username, num: u.num || null, admin: isAdmin(u) });
+const DELETED = 'Аккаунт удалён';
+const pub = (u) => (u.banned
+  ? { id: u.id, username: DELETED, num: null, admin: false, banned: true }
+  : { id: u.id, username: u.username, num: u.num || null, admin: isAdmin(u) });
 const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length, giftList: u.gifts, admin: isAdmin(u) }); // то, что видит только владелец
 const userById = (id) => db.users.find((u) => u.id === id);
 const ADMIN = (process.env.ADMIN_NAME || 'bloda').trim().toLowerCase();
@@ -825,7 +845,8 @@ function verify(token) {
     const ok = hmac(p);
     if (s.length !== ok.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(ok))) return null;
     const d = JSON.parse(Buffer.from(p, 'base64url'));
-    return d.exp > Date.now() ? userById(d.id) || null : null;
+    const u = d.exp > Date.now() ? userById(d.id) : null;
+    return u && !u.banned ? u : null;
   } catch { return null; }
 }
 
@@ -846,7 +867,7 @@ function conversations(me) {
     if (m.sender_id !== me.id && m.recipient_id !== me.id) continue;
     const pid = m.sender_id === me.id ? m.recipient_id : m.sender_id;
     let c = map.get(pid);
-    if (!c) { const u = userById(pid); c = { id: pid, username: u ? u.username : '?', num: u && u.num, admin: !!u && isAdmin(u), unread: 0 }; map.set(pid, c); }
+    if (!c) { const u = userById(pid); c = { id: pid, username: u ? pub(u).username : '?', num: (u && !u.banned && u.num) || null, admin: !!u && !u.banned && isAdmin(u), banned: !!(u && u.banned), unread: 0 }; map.set(pid, c); }
     Object.assign(c, { last_body: m.body, last_at: m.created_at, last_sender: m.sender_id });
     if (m.recipient_id === me.id && !m.read_at) c.unread++;
   }
@@ -858,7 +879,7 @@ const history = (me, peer) => db.messages
 function searchUsers(me, q) {
   const t = q.toLowerCase().trim(), d = q.replace(/\D/g, '');
   return db.users
-    .filter((u) => u.id !== me.id && (!t || u.lc.includes(t) || (d.length >= 3 && (u.num || '').includes(d))))
+    .filter((u) => u.id !== me.id && !u.banned && (!t || u.lc.includes(t) || (d.length >= 3 && (u.num || '').includes(d))))
     .sort((a, b) => a.lc.localeCompare(b.lc, 'ru'))
     .slice(0, 100).map(pub);
 }
@@ -911,6 +932,7 @@ const server = http.createServer(async (req, res) => {
       }
       const u = db.users.find((x) => x.lc === lc);
       if (!u || !(await checkPw(password, u.pw))) throw httpErr(401, 'Неверное имя или пароль');
+      if (u.banned) throw httpErr(403, 'Этот аккаунт удалён. Создайте новый аккаунт.');
       return send(res, 200, { token: sign(u.id), user: self(u) });
     }
 
@@ -922,6 +944,7 @@ const server = http.createServer(async (req, res) => {
     if (m === 'GET' && p.startsWith('/api/users/')) {
       const u = userById(Number(p.split('/')[3]));
       if (!u) throw httpErr(404, 'Пользователь не найден');
+      if (u.banned) return send(res, 200, pub(u));
       return send(res, 200, { ...pub(u), stars: u.stars, giftList: u.gifts.map((g) => ({ item: g.item, at: g.at })) });
     }
     if (m === 'GET' && p === '/api/conversations') return send(res, 200, conversations(me));
@@ -945,6 +968,7 @@ const server = http.createServer(async (req, res) => {
       if (!x) throw httpErr(404, 'Такого подарка нет');
       const peer = userById(Number(to));
       if (!peer || peer.id === me.id) throw httpErr(400, 'Выберите другого человека');
+      if (peer.banned) throw httpErr(400, DELETED);
       if (me.stars < x.price) throw httpErr(402, 'Недостаточно звёзд');
       const now = Date.now();
       me.stars -= x.price;
@@ -965,6 +989,15 @@ const server = http.createServer(async (req, res) => {
         const pw = String(b.password || '');
         if (pw.length < 6 || pw.length > 72) throw httpErr(400, 'Пароль: от 6 до 72 символов');
         target.pw = await hashPw(pw); save();
+        return send(res, 200, { ok: true });
+      }
+      if (m === 'POST' && (p === '/api/admin/ban' || p === '/api/admin/unban')) {
+        const ban = p === '/api/admin/ban';
+        if (ban && isAdmin(target)) throw httpErr(400, 'Нельзя забанить админа');
+        if (ban) target.banned = true; else delete target.banned;
+        save();
+        if (ban) sockets.get(target.id)?.forEach((c) => c.socket.destroy());
+        broadcast({ type: 'user', user: pub(target) });
         return send(res, 200, { ok: true });
       }
       if (m === 'POST' && p === '/api/admin/stars') {
@@ -1073,6 +1106,7 @@ function onText(conn, text) {
     conn.sentAt.push(now);
     const body = typeof d.body === 'string' ? d.body.trim() : '';
     const to = Number(d.to), peer = userById(to);
+    if (peer && peer.banned) return push(conn, { type: 'error', error: DELETED });
     if (!body || body.length > 4000 || !peer) return;
     const message = {
       id: db.next++, sender_id: me.id, recipient_id: to, body, created_at: now,

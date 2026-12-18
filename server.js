@@ -135,7 +135,7 @@ button { cursor: pointer; }
 .gift-msg img { width: 120px; height: 120px; border-radius: 12px; background: #000; object-fit: cover; display: block; }
 .gift-msg .sub { margin: 0; font-size: .85rem; }
 .gift-msg .meta { text-align: center; color: var(--muted); }
-#giftSheet, #userSheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
+#giftSheet, #userSheet, #chSheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
 .sheet { width: min(100%, 480px); max-height: 85dvh; overflow-y: auto; background: var(--paper); border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sheet-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -144,6 +144,14 @@ button { cursor: pointer; }
 .uprof .mygifts { max-width: none; }
 .uprof .uname { font-size: 1.25rem; }
 .who[role="button"], .ava.row { cursor: pointer; }
+#chlist { list-style: none; margin: 0; padding: 0; }
+#chlist button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; }
+#chlist button:hover { background: var(--fog); }
+#chlist .ava.row { grid-row: span 2; }
+#chlist .preview { grid-column: 2 / 4; }
+.chform { display: grid; gap: 10px; padding: 8px 16px 12px; }
+.chform input, .chform textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--fog); }
+#chJoin { margin-left: auto; }
 @media (max-width: 720px) {
   #app { grid-template-columns: 1fr; }
   #chat { display: none; }
@@ -196,14 +204,16 @@ button { cursor: pointer; }
         </label>
         <div id="adminBox" hidden>
           <p class="mg-title">Админка</p>
-          <label class="field">Имя пользователя<input id="admName" autocomplete="off"></label>
+          <label class="field">Ник (выберите из списка или впишите точно, как в мессенджере)<input id="admName" autocomplete="off" list="admUsers"></label>
+          <datalist id="admUsers"></datalist>
           <label class="field">Новый пароль<input id="admPass" autocomplete="off"></label>
           <button type="button" class="primary" id="admReset">Сбросить пароль</button>
           <label class="field">Звёзды (можно с минусом)<input id="admStars" type="number" inputmode="numeric"></label>
           <button type="button" class="primary" id="admGive">Изменить звёзды</button>
           <button type="button" class="primary danger" id="admBan">Забанить</button>
           <button type="button" class="primary" id="admUnban">Разбанить</button>
-          <div id="ownerBox" hidden>
+          <div id="ownerBox" hidden style="display:grid;gap:12px">
+            <p class="mg-title">Права админа</p>
             <button type="button" class="primary" id="admGrant">Дать админа</button>
             <button type="button" class="primary danger" id="admRevoke">Снять админа</button>
           </div>
@@ -222,6 +232,7 @@ button { cursor: pointer; }
         </div>
         <div class="menu">
           <button data-go="market">🎁 Маркет <em id="giftCount"></em></button>
+          <button data-go="channels">📢 Каналы</button>
           <button data-go="settings">⚙️ Настройки</button>
         </div>
         <div class="mygifts" id="myGifts" hidden>
@@ -230,6 +241,20 @@ button { cursor: pointer; }
         </div>
         <button class="link" id="logout">Выйти</button>
       </div>
+    </div>
+    <div class="panel" id="p-channels" hidden>
+      <div class="chform">
+        <button type="button" class="link" id="chBack">‹ Профиль</button>
+        <form id="chCreate" class="chform" style="padding:0">
+          <strong>Создать канал</strong>
+          <input id="chName" placeholder="Название канала" minlength="2" maxlength="40" required>
+          <textarea id="chDesc" placeholder="Описание (необязательно)" maxlength="200" rows="2"></textarea>
+          <button class="primary">Создать канал</button>
+          <p class="error" id="chErr" role="alert"></p>
+        </form>
+        <input id="chSearch" type="search" placeholder="Поиск каналов" aria-label="Поиск каналов">
+      </div>
+      <ul id="chlist"></ul>
     </div>
     <div class="panel" id="p-market" hidden>
       <div class="market">
@@ -255,6 +280,7 @@ button { cursor: pointer; }
     <div class="chat-head" id="chatHead" hidden>
       <button class="link back" id="back" aria-label="Назад к чатам">‹ Чаты</button>
       <div class="who" id="peerBox" role="button" tabindex="0" aria-label="Открыть профиль"><strong id="peerName"></strong><span id="status"></span></div>
+      <button type="button" class="link" id="chJoin" hidden></button>
     </div>
     <div id="msgs"><p class="placeholder">Выберите чат или найдите человека по имени.</p></div>
     <form id="composer" hidden>
@@ -272,6 +298,16 @@ button { cursor: pointer; }
       <button type="button" class="link" id="userClose">Закрыть</button>
     </div>
     <div class="uprof" id="userBody"></div>
+  </div>
+</div>
+
+<div id="chSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="chSheetTitle">
+    <div class="sheet-head">
+      <strong id="chSheetTitle"></strong>
+      <button type="button" class="link" id="chSheetClose">Закрыть</button>
+    </div>
+    <div class="uprof" id="chSheetBody"></div>
   </div>
 </div>
 
@@ -298,7 +334,7 @@ function safeStore(kind) {
 }
 const local = safeStore('localStorage');
 let token = local.getItem('token');
-let me = null, convs = [], active = null, online = new Set();
+let me = null, convs = [], active = null, activeCh = null, online = new Set();
 let typingFrom = null, typingTimer, lastTyping = 0;
 let ws, retry = 0, searchTimer, registerMode = false;
 
@@ -351,7 +387,7 @@ $('#authForm').onsubmit = async (e) => {
 };
 function logout() {
   if (ws) { ws.onclose = null; ws.close(); }
-  token = me = active = null; convs = [];
+  token = me = active = activeCh = null; convs = [];
   local.removeItem('token');
   $('#banner').hidden = true;
   $('#app').hidden = true; $('#auth').hidden = false;
@@ -443,7 +479,7 @@ function updateStatus() {
 }
 
 async function openChat(peer) {
-  active = peer;
+  active = peer; activeCh = null; $('#chJoin').hidden = true;
   $('#app').classList.add('chat-open');
   $('#chatHead').hidden = false; $('#composer').hidden = !!peer.banned;
   $('#giftBtn').hidden = peer.id === me.id;
@@ -468,11 +504,17 @@ function markRead(peerId) {
   if (c && c.unread) { c.unread = 0; if (!$('#search').value) renderList(convs); }
 }
 
-$('#back').onclick = () => { $('#app').classList.remove('chat-open'); active = null; renderList(convs); };
+$('#back').onclick = () => { $('#app').classList.remove('chat-open'); active = null; activeCh = null; renderList(convs); };
 
 $('#composer').onsubmit = (e) => {
   e.preventDefault();
   const body = $('#text').value.trim();
+  if (activeCh) {
+    if (!body) return;
+    $('#text').value = ''; autosize();
+    api('/api/channels/' + activeCh.id + '/post', { method: 'POST', body: JSON.stringify({ body }) }).catch((err) => alert(err.message));
+    return;
+  }
   if (!body || !active || !wsSend({ type: 'message', to: active.id, body })) return;
   $('#text').value = ''; autosize();
 };
@@ -543,19 +585,22 @@ function handle(d) {
       $('#peerName').replaceChildren(active.username, admTag(active.admin));
       updateStatus();
     }
+  } else if (d.type === 'post') {
+    if (activeCh && activeCh.id === d.post.channel_id) addPost(d.post);
   } else if (d.type === 'error') {
     alert(d.error);
   }
 }
 
 // ---------- Вкладки внизу ----------
-const TABS = { chats: 'Чаты', contacts: 'Контакты', settings: 'Настройки', profile: 'Профиль', market: 'Маркет' };
+const TABS = { chats: 'Чаты', contacts: 'Контакты', settings: 'Настройки', profile: 'Профиль', market: 'Маркет', channels: 'Каналы' };
 function showTab(id) {
   for (const k in TABS) $('#p-' + k).hidden = k !== id;
-  document.querySelectorAll('#tabs button').forEach((b) => (b.dataset.tab === (id === 'market' ? 'profile' : id) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  document.querySelectorAll('#tabs button').forEach((b) => (b.dataset.tab === (id === 'market' || id === 'channels' ? 'profile' : id) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   $('#tabTitle').textContent = TABS[id];
   if (id === 'contacts') renderContacts();
   if (id === 'market') renderMarket();
+  if (id === 'channels') renderChannels();
 }
 document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
 async function renderContacts() {
@@ -701,8 +746,125 @@ async function openUser(id) {
 }
 $('#userClose').onclick = closeUser;
 $('#userSheet').onclick = (e) => { if (e.target.id === 'userSheet') closeUser(); };
-$('#peerBox').onclick = () => { if (active && active.id !== me.id) openUser(active.id); };
+$('#peerBox').onclick = () => { if (activeCh) return openChInfo(); if (active && active.id !== me.id) openUser(active.id); };
 $('#peerBox').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#peerBox').click(); } };
+
+// ---------- Каналы ----------
+let chTimer;
+const fmtSubs = (n) => { const m = n % 100, d = n % 10; return n + (m > 10 && m < 15 ? ' подписчиков' : d === 1 ? ' подписчик' : d > 1 && d < 5 ? ' подписчика' : ' подписчиков'); };
+async function renderChannels() {
+  const ul = $('#chlist');
+  let list;
+  try { list = await api('/api/channels?q=' + encodeURIComponent($('#chSearch').value.trim())); }
+  catch (err) { ul.replaceChildren(h('li', { className: 'empty', textContent: err.message })); return; }
+  ul.replaceChildren();
+  if (!list.length) { ul.append(h('li', { className: 'empty', textContent: 'Каналов пока нет. Создайте первый!' })); return; }
+  for (const c of list) {
+    const btn = h('button', {},
+      h('span', { className: 'ava row', textContent: c.name.trim().charAt(0).toUpperCase() }),
+      h('span', { className: 'name', textContent: c.name + (c.mine ? ' · ваш' : c.joined ? ' ✓' : '') }),
+      h('span', { className: 'when', textContent: fmtSubs(c.subs) }),
+      h('span', { className: 'preview', textContent: c.desc }),
+    );
+    btn.onclick = () => openChannel(c.id);
+    ul.append(h('li', {}, btn));
+  }
+}
+function addPost(p) {
+  const box = $('#msgs');
+  box.querySelector('.placeholder')?.remove();
+  const when = new Date(p.created_at).toLocaleString('ru', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  box.append(h('div', { className: 'msg' }, document.createTextNode(p.body), h('span', { className: 'meta', textContent: (p.by ? p.by + ' · ' : '') + when })));
+  if (stick) box.scrollTop = box.scrollHeight;
+}
+function renderChBar() {
+  const c = activeCh;
+  if (!c) return;
+  $('#status').textContent = fmtSubs(c.subs); $('#status').className = '';
+  $('#chJoin').hidden = c.mine;
+  $('#chJoin').textContent = c.joined ? 'Отписаться' : 'Подписаться';
+  $('#composer').hidden = !c.canPost;
+}
+async function openChannel(id) {
+  try {
+    const c = await api('/api/channels/' + id);
+    active = null; activeCh = c;
+    $('#app').classList.add('chat-open');
+    $('#chatHead').hidden = false;
+    $('#giftBtn').hidden = true;
+    $('#peerName').textContent = '📢 ' + c.name;
+    $('#msgs').className = '';
+    $('#msgs').replaceChildren();
+    if (!c.posts.length) $('#msgs').append(h('p', { className: 'placeholder', textContent: c.canPost ? 'Канал пуст. Напишите первую запись.' : 'Записей пока нет.' }));
+    c.posts.forEach(addPost);
+    $('#msgs').scrollTop = $('#msgs').scrollHeight;
+    renderChBar();
+  } catch (err) { alert(err.message); }
+}
+function closeChInfo() { $('#chSheet').hidden = true; }
+function openChInfo() { if (!activeCh) return; renderChInfo(); $('#chSheet').hidden = false; }
+function renderChInfo() {
+  const c = activeCh;
+  if (!c) return;
+  $('#chSheetTitle').textContent = c.name;
+  const rows = [
+    h('span', { className: 'ava big', textContent: c.name.trim().charAt(0).toUpperCase() }),
+    h('strong', { className: 'uname', textContent: c.name }),
+  ];
+  if (c.desc) rows.push(h('p', { className: 'sub', textContent: c.desc }));
+  rows.push(h('p', { className: 'sub', textContent: fmtSubs(c.subs) }));
+  const list = h('div', { className: 'mygifts' },
+    h('p', { className: 'mg-title', textContent: 'Могут публиковать' }),
+    h('p', { textContent: (c.owner_name || '') + ' · владелец' }));
+  for (const u of c.editors || []) {
+    const row = h('p', { textContent: u.username });
+    if (c.mine) {
+      const b = h('button', { type: 'button', className: 'link', textContent: 'Убрать' });
+      b.onclick = () => chEditors('remove', { id: u.id });
+      row.append(' ', b);
+    }
+    list.append(row);
+  }
+  rows.push(list);
+  if (c.mine) {
+    const inp = h('input', { placeholder: 'Имя пользователя', autocomplete: 'off', maxLength: 30 });
+    const btn = h('button', { type: 'button', className: 'primary', textContent: 'Добавить' });
+    btn.onclick = () => chEditors('add', { username: inp.value });
+    rows.push(h('div', { className: 'chform', style: 'width:100%' }, h('strong', { textContent: 'Добавить редактора' }), inp, btn, h('p', { className: 'error', id: 'chEdErr' })));
+  }
+  $('#chSheetBody').replaceChildren(...rows);
+}
+async function chEditors(act, body) {
+  const c = activeCh;
+  if (!c) return;
+  try {
+    const r = await api('/api/channels/' + c.id + '/editors/' + act, { method: 'POST', body: JSON.stringify(body) });
+    Object.assign(c, r); renderChInfo(); renderChBar();
+  } catch (err) { const e = $('#chEdErr'); if (e) e.textContent = err.message; }
+}
+$('#chSheetClose').onclick = closeChInfo;
+$('#chSheet').onclick = (e) => { if (e.target.id === 'chSheet') closeChInfo(); };
+$('#chJoin').onclick = async () => {
+  const c = activeCh;
+  if (!c) return;
+  try {
+    const r = await api('/api/channels/' + c.id + (c.joined ? '/leave' : '/join'), { method: 'POST' });
+    if (activeCh && activeCh.id === c.id) { Object.assign(c, r); renderChBar(); }
+    renderChannels();
+  } catch (err) { alert(err.message); }
+};
+$('#chCreate').onsubmit = async (e) => {
+  e.preventDefault();
+  $('#chErr').textContent = '';
+  try {
+    const c = await api('/api/channels', { method: 'POST', body: JSON.stringify({ name: $('#chName').value, desc: $('#chDesc').value }) });
+    $('#chName').value = ''; $('#chDesc').value = '';
+    renderChannels(); openChannel(c.id);
+  } catch (err) { $('#chErr').textContent = err.message; }
+};
+$('#chSearch').oninput = () => { clearTimeout(chTimer); chTimer = setTimeout(renderChannels, 200); };
+$('#chBack').onclick = () => showTab('profile');
 
 // ---------- Админка ----------
 async function adm(path, body) {
@@ -716,6 +878,13 @@ async function adm(path, body) {
 $('#admReset').onclick = () => adm('/api/admin/password', { username: $('#admName').value, password: $('#admPass').value });
 $('#admBan').onclick = () => { const n = $('#admName').value.trim(); if (n && confirm('Забанить ' + n + '?')) adm('/api/admin/ban', { username: n }); };
 $('#admUnban').onclick = () => adm('/api/admin/unban', { username: $('#admName').value });
+async function fillAdmUsers() {
+  try {
+    const users = await api('/api/users?q=');
+    $('#admUsers').replaceChildren(...users.map((u) => h('option', { value: u.username })));
+  } catch {}
+}
+$('#admName').onfocus = fillAdmUsers;
 $('#admGrant').onclick = () => { const n = $('#admName').value.trim(); if (n && confirm('Дать админа: ' + n + '?')) adm('/api/admin/grant', { username: n }); };
 $('#admRevoke').onclick = () => adm('/api/admin/revoke', { username: $('#admName').value });
 $('#admGive').onclick = () => adm('/api/admin/stars', { username: $('#admName').value, amount: $('#admStars').value });
@@ -781,7 +950,7 @@ const ASSETS = {
 // ---------- Данные ----------
 // Если задана переменная DATABASE_URL, всё хранится в базе PostgreSQL (аккаунты не пропадают).
 // Иначе данные лежат в файле: на бесплатном хостинге он стирается при перезапуске.
-let db = { users: [], messages: [], next: 1, secret: crypto.randomBytes(32).toString('hex') };
+let db = { users: [], messages: [], channels: [], posts: [], next: 1, secret: crypto.randomBytes(32).toString('hex') };
 let pool = null, chain = Promise.resolve(), timer;
 
 const upsert = () => pool.query(
@@ -988,6 +1157,67 @@ const server = http.createServer(async (req, res) => {
       sendToUser(me.id, { type: 'message', message: out });
       sendToUser(peer.id, { type: 'message', message: out });
       return send(res, 200, self(me));
+    }
+    if (p === '/api/channels' || p.startsWith('/api/channels/')) {
+      const parts = p.split('/'); // ['', 'api', 'channels', id, action]
+      const view = (c) => ({ id: c.id, name: c.name, desc: c.desc || '', owner: c.owner, subs: c.subs.length, joined: c.subs.includes(me.id), mine: c.owner === me.id, canPost: c.owner === me.id || (c.editors || []).includes(me.id) });
+      const detail = (c) => ({ ...view(c), owner_name: pub(userById(c.owner)).username, editors: (c.editors || []).map(userById).filter(Boolean).map((u) => ({ id: u.id, username: pub(u).username })) });
+      if (m === 'GET' && p === '/api/channels') {
+        const t = (url.searchParams.get('q') || '').toLowerCase().trim();
+        const list = db.channels.filter((c) => !t || c.lc.includes(t)).map(view)
+          .sort((a, b) => (b.joined - a.joined) || (b.subs - a.subs)).slice(0, 100);
+        return send(res, 200, list);
+      }
+      if (m === 'POST' && p === '/api/channels') {
+        const { name, desc } = await readBody(req);
+        const n = String(name || '').trim().replace(/\s+/g, ' '), lc = n.toLowerCase();
+        if (n.length < 2 || n.length > 40) throw httpErr(400, 'Название канала: от 2 до 40 символов');
+        if (db.channels.some((c) => c.lc === lc)) throw httpErr(409, 'Канал с таким названием уже есть');
+        if (db.channels.filter((c) => c.owner === me.id).length >= 10) throw httpErr(400, 'Можно создать не больше 10 каналов');
+        const ch = { id: db.next++, name: n, lc, desc: String(desc || '').trim().slice(0, 200), owner: me.id, subs: [me.id], created: Date.now() };
+        db.channels.push(ch); save();
+        return send(res, 200, view(ch));
+      }
+      const ch = db.channels.find((c) => c.id === Number(parts[3]));
+      if (!ch) throw httpErr(404, 'Канал не найден');
+      if (m === 'GET' && parts.length === 4) return send(res, 200, { ...detail(ch), posts: db.posts.filter((x) => x.channel_id === ch.id).slice(-200) });
+      if (m === 'POST' && parts[4] === 'join') {
+        if (!ch.subs.includes(me.id)) { ch.subs.push(me.id); save(); }
+        return send(res, 200, view(ch));
+      }
+      if (m === 'POST' && parts[4] === 'leave') {
+        if (ch.owner === me.id) throw httpErr(400, 'Владелец не может отписаться от своего канала');
+        ch.subs = ch.subs.filter((x) => x !== me.id); save();
+        return send(res, 200, view(ch));
+      }
+      if (m === 'POST' && parts[4] === 'editors') {
+        if (ch.owner !== me.id) throw httpErr(403, 'Управлять редакторами может только владелец');
+        const b = await readBody(req);
+        ch.editors = ch.editors || [];
+        if (parts[5] === 'add') {
+          const u = db.users.find((x) => x.lc === String(b.username || '').trim().toLowerCase() && !x.banned);
+          if (!u) throw httpErr(404, 'Пользователь не найден');
+          if (u.id === me.id) throw httpErr(400, 'Вы и так владелец');
+          if (ch.editors.length >= 20 && !ch.editors.includes(u.id)) throw httpErr(400, 'Не больше 20 редакторов');
+          if (!ch.editors.includes(u.id)) ch.editors.push(u.id);
+          if (!ch.subs.includes(u.id)) ch.subs.push(u.id);
+        } else if (parts[5] === 'remove') {
+          ch.editors = ch.editors.filter((x) => x !== Number(b.id));
+        } else throw httpErr(404, 'Не найдено');
+        save();
+        return send(res, 200, detail(ch));
+      }
+      if (m === 'POST' && parts[4] === 'post') {
+        if (!view(ch).canPost) throw httpErr(403, 'Писать в канал могут только владелец и редакторы');
+        const { body } = await readBody(req);
+        const text = typeof body === 'string' ? body.trim() : '';
+        if (!text || text.length > 4000) throw httpErr(400, 'Запись пустая или слишком длинная');
+        const post = { id: db.next++, channel_id: ch.id, body: text, by: me.username, created_at: Date.now() };
+        db.posts.push(post); save();
+        ch.subs.forEach((id) => sendToUser(id, { type: 'post', post }));
+        return send(res, 200, { ok: true });
+      }
+      throw httpErr(404, 'Не найдено');
     }
     if (p.startsWith('/api/admin/')) {
       if (!isAdmin(me)) throw httpErr(403, 'Нет доступа');

@@ -71,7 +71,9 @@ button { cursor: pointer; }
 #list button, #contacts button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; }
 #list button:hover, #list button.on, #contacts button:hover { background: var(--fog); }
 .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.adm { color: #e0281e; font-weight: 800; font-size: .72em; letter-spacing: .05em; margin-left: 6px; }
+.adm { color: #e0281e; font-weight: 800; font-size: .72em; letter-spacing: .05em; margin-left: 6px; cursor: pointer; }
+.rtitle { color: #e0281e; font-weight: 800; letter-spacing: .05em; font-size: 1.1rem; }
+.rtext { margin: 0; line-height: 1.5; }
 .role { color: #1d6f7a; background: #e3f1f3; border-radius: 6px; padding: 1px 6px; font-weight: 700; font-size: .72em; margin-left: 6px; white-space: nowrap; }
 .when { color: var(--muted); font-size: .8rem; }
 .preview { color: var(--muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -149,7 +151,7 @@ button { cursor: pointer; }
 .gift-msg img { width: 120px; height: 120px; border-radius: 12px; background: #000; object-fit: cover; display: block; }
 .gift-msg .sub { margin: 0; font-size: .85rem; }
 .gift-msg .meta { text-align: center; color: var(--muted); }
-#giftSheet, #userSheet, #chSheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
+#giftSheet, #userSheet, #chSheet, #roleSheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
 .sheet { width: min(100%, 480px); max-height: 85dvh; overflow-y: auto; background: var(--paper); border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sheet-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -338,6 +340,15 @@ button { cursor: pointer; }
   </div>
 </div>
 
+<div id="roleSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
+    <div class="sheet-head">
+      <strong class="rtitle" id="roleTitle">ADMIN</strong>
+      <button type="button" class="link" id="roleClose">Закрыть</button>
+    </div>
+    <p class="rtext">Роль ADMIN — это человек, который получил роль администратора: либо он её заслужил, либо это его друг, либо он был 1 из 10 первых людей.</p>
+  </div>
+</div>
 <div id="giftSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="giftTo">
     <div class="sheet-head">
@@ -372,7 +383,7 @@ function h(tag, props = {}, ...kids) {
 }
 const admTag = (on, role) => (on || role
   ? h('span', { className: 'tags' },
-      on ? h('span', { className: 'adm', textContent: 'ADMIN' }) : '',
+      on ? h('span', { className: 'adm', textContent: 'ADMIN', tabIndex: 0, title: 'Что значит ADMIN', onclick: openRole, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') openRole(e); } }) : '',
       role ? h('span', { className: 'role', textContent: role }) : '')
   : '');
 const fmtTime = (t) => new Date(t).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
@@ -740,6 +751,10 @@ $('#marketBack').onclick = () => showTab('profile');
 
 // ---------- Подарок другу из чата ----------
 function closeGifts() { $('#giftSheet').hidden = true; }
+function openRole(e) { e.preventDefault(); e.stopPropagation(); $('#roleSheet').hidden = false; }
+function closeRole() { $('#roleSheet').hidden = true; }
+$('#roleClose').onclick = closeRole;
+$('#roleSheet').onclick = (e) => { if (e.target.id === 'roleSheet') closeRole(); };
 function openGifts() {
   if (!active || active.id === me.id) return;
   $('#giftTo').textContent = 'Подарок для ' + active.username;
@@ -771,7 +786,7 @@ async function sendGift(item, btn) {
 $('#giftBtn').onclick = openGifts;
 $('#giftClose').onclick = closeGifts;
 $('#giftSheet').onclick = (e) => { if (e.target.id === 'giftSheet') closeGifts(); };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeGifts(); closeUser(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeGifts(); closeUser(); closeRole(); } });
 
 // ---------- Профиль другого человека ----------
 let userReq = 0;

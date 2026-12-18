@@ -65,6 +65,7 @@ button { cursor: pointer; }
 #list button, #contacts button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; }
 #list button:hover, #list button.on, #contacts button:hover { background: var(--fog); }
 .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm { color: #e0281e; font-weight: 800; font-size: .72em; letter-spacing: .05em; margin-left: 6px; }
 .when { color: var(--muted); font-size: .8rem; }
 .preview { color: var(--muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge { background: var(--buoy); color: #fff; border-radius: 10px; min-width: 20px; padding: 0 6px; font-size: .78rem; text-align: center; align-self: center; }
@@ -132,11 +133,15 @@ button { cursor: pointer; }
 .gift-msg img { width: 120px; height: 120px; border-radius: 12px; background: #000; object-fit: cover; display: block; }
 .gift-msg .sub { margin: 0; font-size: .85rem; }
 .gift-msg .meta { text-align: center; color: var(--muted); }
-#giftSheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
+#giftSheet, #userSheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
 .sheet { width: min(100%, 480px); max-height: 85dvh; overflow-y: auto; background: var(--paper); border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sheet-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet-grid { display: grid; gap: 12px; }
+.uprof { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 8px 0 4px; }
+.uprof .mygifts { max-width: none; }
+.uprof .uname { font-size: 1.25rem; }
+.who[role="button"], .ava.row { cursor: pointer; }
 @media (max-width: 720px) {
   #app { grid-template-columns: 1fr; }
   #chat { display: none; }
@@ -241,7 +246,7 @@ button { cursor: pointer; }
   <section id="chat">
     <div class="chat-head" id="chatHead" hidden>
       <button class="link back" id="back" aria-label="Назад к чатам">‹ Чаты</button>
-      <div class="who"><strong id="peerName"></strong><span id="status"></span></div>
+      <div class="who" id="peerBox" role="button" tabindex="0" aria-label="Открыть профиль"><strong id="peerName"></strong><span id="status"></span></div>
     </div>
     <div id="msgs"><p class="placeholder">Выберите чат или найдите человека по имени.</p></div>
     <form id="composer" hidden>
@@ -250,6 +255,16 @@ button { cursor: pointer; }
       <button class="primary">Отправить</button>
     </form>
   </section>
+</div>
+
+<div id="userSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Профиль">
+    <div class="sheet-head">
+      <strong>Профиль</strong>
+      <button type="button" class="link" id="userClose">Закрыть</button>
+    </div>
+    <div class="uprof" id="userBody"></div>
+  </div>
 </div>
 
 <div id="giftSheet" hidden>
@@ -284,6 +299,7 @@ function h(tag, props = {}, ...kids) {
   el.append(...kids);
   return el;
 }
+const admTag = (on) => (on ? h('span', { className: 'adm', textContent: 'ADMIN' }) : '');
 const fmtTime = (t) => new Date(t).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
 const fmtWhen = (t) => {
   const d = new Date(t), today = new Date();
@@ -358,13 +374,13 @@ function renderList(items, isSearch = false) {
       ? (c.last_sender === me.id && !saved ? 'Вы: ' : '') + c.last_body
       : (saved ? 'Заметки и сообщения для себя' : (c.num ? '№ ' + fmtNum(c.num) : ''));
     const btn = h('button', { className: active && active.id === c.id ? 'on' : '' },
-      avatar(name, saved),
-      h('span', { className: 'name', textContent: name }),
+      saved ? avatar(name, saved) : profAva(avatar(name, saved), c.id),
+      h('span', { className: 'name' }, name, admTag(!saved && c.admin)),
       h('span', { className: 'when', textContent: c.last_at ? fmtWhen(c.last_at) : '' }),
       h('span', { className: 'preview', textContent: preview }),
       c.unread ? h('span', { className: 'badge', textContent: c.unread }) : h('span'),
     );
-    btn.onclick = () => { $('#search').value = ''; openChat({ id: c.id, username: name }); renderList(convs); };
+    btn.onclick = () => { $('#search').value = ''; openChat({ id: c.id, username: name, admin: c.admin }); renderList(convs); };
     ul.append(h('li', {}, btn));
   }
   if (isSearch && !items.length) ul.append(h('li', { className: 'empty', textContent: 'Никого не найдено' }));
@@ -422,7 +438,7 @@ async function openChat(peer) {
   $('#app').classList.add('chat-open');
   $('#chatHead').hidden = false; $('#composer').hidden = false;
   $('#giftBtn').hidden = peer.id === me.id;
-  $('#peerName').textContent = peer.username;
+  $('#peerName').replaceChildren(peer.username, admTag(peer.admin && peer.id !== me.id));
   $('#msgs').className = peer.id === me.id ? 'saved' : '';
   $('#msgs').replaceChildren();
   updateStatus();
@@ -487,7 +503,7 @@ function handle(d) {
     const m = d.message, incoming = m.sender_id !== me.id;
     const pid = incoming ? m.sender_id : m.recipient_id;
     let c = convs.find((x) => x.id === pid);
-    if (!c) convs.push(c = { id: pid, username: incoming ? m.sender_name : m.recipient_name, unread: 0 });
+    if (!c) convs.push(c = { id: pid, username: incoming ? m.sender_name : m.recipient_name, admin: incoming ? m.sender_admin : m.recipient_admin, unread: 0 });
     Object.assign(c, { last_body: m.body, last_at: m.created_at, last_sender: m.sender_id });
     const open = active && active.id === pid;
     if (incoming && m.gift) { me.giftList = (me.giftList || []).concat([{ item: m.gift, at: m.created_at }]); me.gifts = (me.gifts || 0) + 1; renderMarket(); }
@@ -530,8 +546,8 @@ async function renderContacts() {
   ul.replaceChildren();
   if (!users.length) { ul.append(h('li', { className: 'empty', textContent: 'Пока здесь никого нет. Отправьте друзьям ссылку на этот сайт, и они появятся здесь после регистрации.' })); return; }
   for (const u of users) {
-    const btn = h('button', {}, avatar(u.username, false), h('span', { className: 'name', textContent: u.username }), h('span', { className: 'preview', textContent: u.num ? '№ ' + fmtNum(u.num) : '' }));
-    btn.onclick = () => { showTab('chats'); openChat({ id: u.id, username: u.username }); renderList(convs); };
+    const btn = h('button', {}, profAva(avatar(u.username, false), u.id), h('span', { className: 'name' }, u.username, admTag(u.admin)), h('span', { className: 'preview', textContent: u.num ? '№ ' + fmtNum(u.num) : '' }));
+    btn.onclick = () => { showTab('chats'); openChat({ id: u.id, username: u.username, admin: u.admin }); renderList(convs); };
     ul.append(h('li', {}, btn));
   }
 }
@@ -630,7 +646,43 @@ async function sendGift(item, btn) {
 $('#giftBtn').onclick = openGifts;
 $('#giftClose').onclick = closeGifts;
 $('#giftSheet').onclick = (e) => { if (e.target.id === 'giftSheet') closeGifts(); };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGifts(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeGifts(); closeUser(); } });
+
+// ---------- Профиль другого человека ----------
+let userReq = 0;
+function closeUser() { $('#userSheet').hidden = true; userReq++; }
+function profAva(el, id) { el.onclick = (e) => { e.stopPropagation(); openUser(id); }; return el; }
+async function openUser(id) {
+  if (id === me.id) return;
+  const box = $('#userBody'), req = ++userReq;
+  box.replaceChildren(h('p', { className: 'sub', textContent: 'Загрузка…' }));
+  $('#userSheet').hidden = false;
+  try {
+    const u = await api('/api/users/' + id);
+    if (req !== userReq) return;
+    const list = u.giftList || [];
+    box.replaceChildren(
+      h('span', { className: 'ava big', textContent: u.username.trim().charAt(0).toUpperCase() }),
+      h('strong', { className: 'uname' }, u.username, admTag(u.admin)),
+      h('p', { className: 'bal', textContent: fmtStars(u.stars || 0) + ' ⭐' }),
+      h('div', { className: 'mygifts' },
+        h('p', { className: 'mg-title', textContent: 'Подарки' }),
+        list.length
+          ? h('div', { className: 'mg-grid' }, ...list.map((g) => {
+              const info = GIFTS[g.item] || GIFTS['blue-gift'];
+              return h('div', { className: 'mg-item' }, h('img', { src: info.img, alt: info.name }), h('span', { textContent: info.name }));
+            }))
+          : h('p', { className: 'sub', textContent: 'Подарков пока нет' }),
+      ),
+    );
+  } catch (err) {
+    if (req === userReq) box.replaceChildren(h('p', { className: 'error', textContent: err.message }));
+  }
+}
+$('#userClose').onclick = closeUser;
+$('#userSheet').onclick = (e) => { if (e.target.id === 'userSheet') closeUser(); };
+$('#peerBox').onclick = () => { if (active && active.id !== me.id) openUser(active.id); };
+$('#peerBox').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#peerBox').click(); } };
 
 // ---------- Админка ----------
 async function adm(path, body) {
@@ -656,7 +708,7 @@ $('#buyGift').onclick = async () => {
 // ---------- Старт ----------
 async function start() {
   $('#auth').hidden = true; $('#app').hidden = false;
-  $('#meName').textContent = me.username;
+  $('#meName').replaceChildren(me.username, admTag(me.admin));
   const ini = me.username.trim().charAt(0).toUpperCase();
   $('#navAva').textContent = ini; $('#bigAva').textContent = ini;
   renderLotto();
@@ -742,7 +794,7 @@ async function init() {
 }
 
 const httpErr = (status, message) => Object.assign(new Error(message), { status });
-const pub = (u) => ({ id: u.id, username: u.username, num: u.num || null });
+const pub = (u) => ({ id: u.id, username: u.username, num: u.num || null, admin: isAdmin(u) });
 const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length, giftList: u.gifts, admin: isAdmin(u) }); // то, что видит только владелец
 const userById = (id) => db.users.find((u) => u.id === id);
 const ADMIN = (process.env.ADMIN_NAME || 'bloda').trim().toLowerCase();
@@ -794,7 +846,7 @@ function conversations(me) {
     if (m.sender_id !== me.id && m.recipient_id !== me.id) continue;
     const pid = m.sender_id === me.id ? m.recipient_id : m.sender_id;
     let c = map.get(pid);
-    if (!c) { const u = userById(pid); c = { id: pid, username: u ? u.username : '?', num: u && u.num, unread: 0 }; map.set(pid, c); }
+    if (!c) { const u = userById(pid); c = { id: pid, username: u ? u.username : '?', num: u && u.num, admin: !!u && isAdmin(u), unread: 0 }; map.set(pid, c); }
     Object.assign(c, { last_body: m.body, last_at: m.created_at, last_sender: m.sender_id });
     if (m.recipient_id === me.id && !m.read_at) c.unread++;
   }
@@ -867,6 +919,11 @@ const server = http.createServer(async (req, res) => {
 
     if (m === 'GET' && p === '/api/me') return send(res, 200, self(me));
     if (m === 'GET' && p === '/api/users') return send(res, 200, searchUsers(me, url.searchParams.get('q') || ''));
+    if (m === 'GET' && p.startsWith('/api/users/')) {
+      const u = userById(Number(p.split('/')[3]));
+      if (!u) throw httpErr(404, 'Пользователь не найден');
+      return send(res, 200, { ...pub(u), stars: u.stars, giftList: u.gifts.map((g) => ({ item: g.item, at: g.at })) });
+    }
     if (m === 'GET' && p === '/api/conversations') return send(res, 200, conversations(me));
     if (m === 'GET' && p.startsWith('/api/messages/')) {
       const peer = Number(p.split('/')[3]);
@@ -894,7 +951,7 @@ const server = http.createServer(async (req, res) => {
       peer.gifts.push({ item, at: now, from: me.id });
       const message = { id: db.next++, sender_id: me.id, recipient_id: peer.id, body: '🎁 Подарок: ' + x.name, gift: item, created_at: now, read_at: null };
       db.messages.push(message); save();
-      const out = { ...message, sender_name: me.username, recipient_name: peer.username };
+      const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer) };
       sendToUser(me.id, { type: 'message', message: out });
       sendToUser(peer.id, { type: 'message', message: out });
       return send(res, 200, self(me));
@@ -1022,7 +1079,7 @@ function onText(conn, text) {
       read_at: to === me.id ? now : null, // «Избранное»: сообщение сразу прочитано
     };
     db.messages.push(message); save();
-    const out = { ...message, sender_name: me.username, recipient_name: peer.username };
+    const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer) };
     sendToUser(me.id, { type: 'message', message: out });
     if (to !== me.id) sendToUser(to, { type: 'message', message: out });
   } else if (d.type === 'typing') {

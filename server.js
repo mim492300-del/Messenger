@@ -127,6 +127,16 @@ button { cursor: pointer; }
 .mg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
 .mg-item { display: grid; justify-items: center; gap: 4px; font-size: .78rem; text-align: center; color: var(--muted); }
 .mg-item img { width: 100%; max-width: 88px; height: auto; aspect-ratio: 1; border-radius: 12px; background: #000; object-fit: cover; }
+.gbtn { background: none; border: 0; font-size: 1.6rem; line-height: 1; padding: 6px 4px; align-self: center; }
+.gift-msg { align-self: center; display: grid; justify-items: center; gap: 4px; text-align: center; padding: 12px 16px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); max-width: 240px; margin: 6px 0; }
+.gift-msg img { width: 120px; height: 120px; border-radius: 12px; background: #000; object-fit: cover; display: block; }
+.gift-msg .sub { margin: 0; font-size: .85rem; }
+.gift-msg .meta { text-align: center; color: var(--muted); }
+#giftSheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: min(100%, 480px); max-height: 85dvh; overflow-y: auto; background: var(--paper); border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sheet-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-grid { display: grid; gap: 12px; }
 @media (max-width: 720px) {
   #app { grid-template-columns: 1fr; }
   #chat { display: none; }
@@ -226,10 +236,23 @@ button { cursor: pointer; }
     </div>
     <div id="msgs"><p class="placeholder">Выберите чат или найдите человека по имени.</p></div>
     <form id="composer" hidden>
+      <button type="button" class="gbtn" id="giftBtn" aria-label="Подарить подарок">🎁</button>
       <textarea id="text" rows="1" maxlength="4000" placeholder="Сообщение" aria-label="Сообщение"></textarea>
       <button class="primary">Отправить</button>
     </form>
   </section>
+</div>
+
+<div id="giftSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="giftTo">
+    <div class="sheet-head">
+      <strong id="giftTo"></strong>
+      <button type="button" class="link" id="giftClose">Закрыть</button>
+    </div>
+    <p class="bal">Баланс: <strong id="giftBal"></strong> ⭐</p>
+    <div class="sheet-grid" id="giftList"></div>
+    <p class="error" id="giftErr" role="alert"></p>
+  </div>
 </div>
 
 <script>
@@ -353,11 +376,21 @@ $('#search').oninput = (e) => {
 };
 
 // ---------- Чат ----------
+function giftCard(m, mine) {
+  const info = GIFTS[m.gift] || GIFTS['blue-gift'];
+  const who = mine ? 'Вы подарили подарок' : (active ? active.username : 'Вам') + ' дарит вам подарок';
+  return h('div', { className: 'gift-msg' },
+    h('img', { src: info.img, alt: info.name }),
+    h('strong', { textContent: info.name }),
+    h('p', { className: 'sub', textContent: who }),
+    h('span', { className: 'meta', textContent: fmtTime(m.created_at) }),
+  );
+}
 function addMsg(m) {
   const mine = m.sender_id === me.id;
   const box = $('#msgs');
   box.querySelector('.placeholder')?.remove();
-  const el = h('div', { className: 'msg' + (mine ? ' mine' : '') + (m.read_at ? ' read' : '') },
+  const el = m.gift ? giftCard(m, mine) : h('div', { className: 'msg' + (mine ? ' mine' : '') + (m.read_at ? ' read' : '') },
     document.createTextNode(m.body),
     h('span', { className: 'meta' }, fmtTime(m.created_at), h('span', { className: 'tick' })),
   );
@@ -379,6 +412,7 @@ async function openChat(peer) {
   active = peer;
   $('#app').classList.add('chat-open');
   $('#chatHead').hidden = false; $('#composer').hidden = false;
+  $('#giftBtn').hidden = peer.id === me.id;
   $('#peerName').textContent = peer.username;
   $('#msgs').className = peer.id === me.id ? 'saved' : '';
   $('#msgs').replaceChildren();
@@ -447,6 +481,7 @@ function handle(d) {
     if (!c) convs.push(c = { id: pid, username: incoming ? m.sender_name : m.recipient_name, unread: 0 });
     Object.assign(c, { last_body: m.body, last_at: m.created_at, last_sender: m.sender_id });
     const open = active && active.id === pid;
+    if (incoming && m.gift) { me.giftList = (me.giftList || []).concat([{ item: m.gift, at: m.created_at }]); me.gifts = (me.gifts || 0) + 1; renderMarket(); }
     if (incoming && !open) c.unread++;
     convs.sort((a, b) => b.last_at - a.last_at);
     if (!$('#search').value) renderList(convs);
@@ -541,7 +576,7 @@ function renderMarket() {
   $('#buyGift').disabled = (me.stars || 0) < GIFT_PRICE;
   renderGifts();
 }
-const GIFTS = { 'blue-gift': { name: 'Синий подарок', img: '/gift-blue.jpg' } };
+const GIFTS = { 'blue-gift': { name: 'Синий подарок', img: '/gift-blue.jpg', price: GIFT_PRICE } };
 function renderGifts() {
   const list = me.giftList || [];
   $('#myGifts').hidden = !list.length;
@@ -552,6 +587,41 @@ function renderGifts() {
 }
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => showTab(b.dataset.go)));
 $('#marketBack').onclick = () => showTab('profile');
+
+// ---------- Подарок другу из чата ----------
+function closeGifts() { $('#giftSheet').hidden = true; }
+function openGifts() {
+  if (!active || active.id === me.id) return;
+  $('#giftTo').textContent = 'Подарок для ' + active.username;
+  $('#giftBal').textContent = fmtStars(me.stars || 0);
+  $('#giftErr').textContent = '';
+  $('#giftList').replaceChildren(...Object.entries(GIFTS).map(([id, g]) => {
+    const btn = h('button', { className: 'primary', textContent: 'Подарить', disabled: (me.stars || 0) < g.price });
+    btn.onclick = () => sendGift(id, btn);
+    return h('div', { className: 'gift' },
+      h('img', { src: g.img, alt: g.name, width: 260, height: 260 }),
+      h('strong', { textContent: g.name }),
+      h('span', { className: 'price', textContent: fmtStars(g.price) + ' ⭐' }),
+      btn,
+    );
+  }));
+  $('#giftSheet').hidden = false;
+}
+async function sendGift(item, btn) {
+  if (!active) return;
+  btn.disabled = true;
+  $('#giftErr').textContent = '';
+  try {
+    const u = await api('/api/gift', { method: 'POST', body: JSON.stringify({ to: active.id, item }) });
+    me.stars = u.stars; me.gifts = u.gifts; me.giftList = u.giftList;
+    renderMarket();
+    closeGifts();
+  } catch (err) { $('#giftErr').textContent = err.message; btn.disabled = false; }
+}
+$('#giftBtn').onclick = openGifts;
+$('#giftClose').onclick = closeGifts;
+$('#giftSheet').onclick = (e) => { if (e.target.id === 'giftSheet') closeGifts(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGifts(); });
 $('#buyGift').onclick = async () => {
   $('#buyGift').disabled = true;
   try {
@@ -682,7 +752,8 @@ function verify(token) {
 const attempts = new Map();
 setInterval(() => attempts.clear(), 15 * 60 * 1000).unref();
 function limit(req) {
-  const ip = req.socket.remoteAddress;
+  const xff = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
+  const ip = xff || req.socket.remoteAddress;
   const n = (attempts.get(ip) || 0) + 1;
   attempts.set(ip, n);
   if (n > 30) throw httpErr(429, 'Слишком много попыток. Попробуйте позже.');
@@ -776,10 +847,27 @@ const server = http.createServer(async (req, res) => {
     if (m === 'GET' && p === '/api/market') return send(res, 200, Object.entries(MARKET).map(([id, x]) => ({ id, ...x })));
     if (m === 'POST' && p === '/api/market/buy') {
       const { item } = await readBody(req);
-      const x = MARKET[item];
+      const x = typeof item === 'string' && Object.hasOwn(MARKET, item) ? MARKET[item] : null;
       if (!x) throw httpErr(404, 'Такого товара нет');
       if (me.stars < x.price) throw httpErr(402, 'Недостаточно звёзд');
       me.stars -= x.price; me.gifts.push({ item, at: Date.now() }); save();
+      return send(res, 200, self(me));
+    }
+    if (m === 'POST' && p === '/api/gift') {
+      const { to, item } = await readBody(req);
+      const x = typeof item === 'string' && Object.hasOwn(MARKET, item) ? MARKET[item] : null;
+      if (!x) throw httpErr(404, 'Такого подарка нет');
+      const peer = userById(Number(to));
+      if (!peer || peer.id === me.id) throw httpErr(400, 'Выберите другого человека');
+      if (me.stars < x.price) throw httpErr(402, 'Недостаточно звёзд');
+      const now = Date.now();
+      me.stars -= x.price;
+      peer.gifts.push({ item, at: now, from: me.id });
+      const message = { id: db.next++, sender_id: me.id, recipient_id: peer.id, body: '🎁 Подарок: ' + x.name, gift: item, created_at: now, read_at: null };
+      db.messages.push(message); save();
+      const out = { ...message, sender_name: me.username, recipient_name: peer.username };
+      sendToUser(me.id, { type: 'message', message: out });
+      sendToUser(peer.id, { type: 'message', message: out });
       return send(res, 200, self(me));
     }
     if (m === 'POST' && p === '/api/spin') {

@@ -187,6 +187,15 @@ button { cursor: pointer; }
         <label class="field">Тема
           <select id="theme"><option value="auto">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select>
         </label>
+        <div id="adminBox" hidden>
+          <p class="mg-title">Админка</p>
+          <label class="field">Имя пользователя<input id="admName" autocomplete="off"></label>
+          <label class="field">Новый пароль<input id="admPass" autocomplete="off"></label>
+          <button type="button" class="primary" id="admReset">Сбросить пароль</button>
+          <label class="field">Звёзды (можно с минусом)<input id="admStars" type="number" inputmode="numeric"></label>
+          <button type="button" class="primary" id="admGive">Изменить звёзды</button>
+          <p class="sub" id="admMsg"></p>
+        </div>
       </div>
     </div>
     <div class="panel" id="p-profile" hidden>
@@ -622,6 +631,18 @@ $('#giftBtn').onclick = openGifts;
 $('#giftClose').onclick = closeGifts;
 $('#giftSheet').onclick = (e) => { if (e.target.id === 'giftSheet') closeGifts(); };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGifts(); });
+
+// ---------- Админка ----------
+async function adm(path, body) {
+  $('#admMsg').textContent = '';
+  try {
+    const r = await api(path, { method: 'POST', body: JSON.stringify(body) });
+    $('#admMsg').textContent = r.stars !== undefined ? 'Готово. Баланс: ' + r.stars : 'Готово';
+    if (r.stars !== undefined && $('#admName').value.trim().toLowerCase() === me.username.toLowerCase()) { me.stars = r.stars; renderMarket(); }
+  } catch (err) { $('#admMsg').textContent = err.message; }
+}
+$('#admReset').onclick = () => adm('/api/admin/password', { username: $('#admName').value, password: $('#admPass').value });
+$('#admGive').onclick = () => adm('/api/admin/stars', { username: $('#admName').value, amount: $('#admStars').value });
 $('#buyGift').onclick = async () => {
   $('#buyGift').disabled = true;
   try {
@@ -640,6 +661,7 @@ async function start() {
   $('#navAva').textContent = ini; $('#bigAva').textContent = ini;
   renderLotto();
   renderMarket();
+  $('#adminBox').hidden = !me.admin;
   showTab('chats');
   try { await loadConvs(); } catch {}
   connect();
@@ -715,14 +737,20 @@ async function init() {
     try { db = { ...db, ...JSON.parse(fs.readFileSync(FILE, 'utf8')) }; } catch {}
     console.log('Данные хранятся в файле ' + FILE + ' (на бесплатном хостинге он может стираться).');
   }
-  for (const u of db.users) { if (typeof u.stars !== 'number') u.stars = STARTER; if (!Array.isArray(u.gifts)) u.gifts = []; }
+  for (const u of db.users) { if (!u.sk) u.sk = skeleton(u.lc); if (typeof u.stars !== 'number') u.stars = STARTER; if (!Array.isArray(u.gifts)) u.gifts = []; }
   await writeNow();
 }
 
 const httpErr = (status, message) => Object.assign(new Error(message), { status });
 const pub = (u) => ({ id: u.id, username: u.username, num: u.num || null });
-const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length, giftList: u.gifts }); // то, что видит только владелец
+const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length, giftList: u.gifts, admin: isAdmin(u) }); // то, что видит только владелец
 const userById = (id) => db.users.find((u) => u.id === id);
+const ADMIN = (process.env.ADMIN_NAME || '').trim().toLowerCase();
+const isAdmin = (u) => !!ADMIN && u.lc === ADMIN;
+// Похожие буквы (русская «о» и английская «o» и т.п.) считаются одним и тем же именем
+const LOOK = { 'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'і': 'i', 'ј': 'j', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x', '0': 'o', '1': 'l', '_': '', ' ': '' };
+const skeleton = (lc) => [...lc].map((ch) => (Object.hasOwn(LOOK, ch) ? LOOK[ch] : ch)).join('');
+const RESERVED = new Set(['admin', 'administrator', 'support', 'moderator', 'админ', 'администратор', 'поддержка', 'модератор'].map(skeleton));
 
 // ---------- Пароли и токены ----------
 async function hashPw(pw) {
@@ -817,14 +845,15 @@ const server = http.createServer(async (req, res) => {
       limit(req);
       const { username, password } = await readBody(req);
       if (typeof username !== 'string' || typeof password !== 'string') throw httpErr(400, 'Введите имя и пароль');
-      const name = username.trim().replace(/\s+/g, ' '), lc = name.toLowerCase();
+      const name = username.trim().replace(/\s+/g, ' '), lc = name.toLowerCase(), sk = skeleton(lc);
       if (p === '/api/register') {
         if (!/^[\p{L}\p{N}_ ]{2,30}$/u.test(name)) throw httpErr(400, 'Имя: 2–30 символов, буквы, цифры, пробел и _');
         if (password.length < 6 || password.length > 72) throw httpErr(400, 'Пароль: от 6 до 72 символов');
-        if (db.users.some((u) => u.lc === lc)) throw httpErr(409, 'Это имя уже занято');
+        if (RESERVED.has(sk) && lc !== ADMIN) throw httpErr(400, 'Это имя зарезервировано');
+        if (db.users.some((u) => u.lc === lc || u.sk === sk)) throw httpErr(409, 'Это имя уже занято');
         const pw = await hashPw(password);
-        if (db.users.some((u) => u.lc === lc)) throw httpErr(409, 'Это имя уже занято');
-        const u = { id: db.next++, username: name, lc, pw, num: null, stars: STARTER, gifts: [], created: Date.now() };
+        if (db.users.some((u) => u.lc === lc || u.sk === sk)) throw httpErr(409, 'Это имя уже занято');
+        const u = { id: db.next++, username: name, lc, sk, pw, num: null, stars: STARTER, gifts: [], created: Date.now() };
         db.users.push(u); save();
         return send(res, 200, { token: sign(u.id), user: self(u) });
       }
@@ -869,6 +898,25 @@ const server = http.createServer(async (req, res) => {
       sendToUser(me.id, { type: 'message', message: out });
       sendToUser(peer.id, { type: 'message', message: out });
       return send(res, 200, self(me));
+    }
+    if (p.startsWith('/api/admin/')) {
+      if (!isAdmin(me)) throw httpErr(403, 'Нет доступа');
+      const b = await readBody(req);
+      const target = db.users.find((x) => x.lc === String(b.username || '').trim().toLowerCase());
+      if (!target) throw httpErr(404, 'Пользователь не найден');
+      if (m === 'POST' && p === '/api/admin/password') {
+        const pw = String(b.password || '');
+        if (pw.length < 6 || pw.length > 72) throw httpErr(400, 'Пароль: от 6 до 72 символов');
+        target.pw = await hashPw(pw); save();
+        return send(res, 200, { ok: true });
+      }
+      if (m === 'POST' && p === '/api/admin/stars') {
+        const n = Math.trunc(Number(b.amount));
+        if (!Number.isFinite(n) || Math.abs(n) > 1e9) throw httpErr(400, 'Укажите число');
+        target.stars = Math.max(0, target.stars + n); save();
+        return send(res, 200, { ok: true, stars: target.stars });
+      }
+      throw httpErr(404, 'Не найдено');
     }
     if (m === 'POST' && p === '/api/spin') {
       if (!me.num) {

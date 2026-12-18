@@ -96,6 +96,12 @@ button { cursor: pointer; }
 .ava.ghost { background: var(--line); }
 .primary.danger { background: var(--buoy); }
 .ava.big { width: 96px; height: 96px; font-size: 2.4rem; }
+.ava.img { background-size: cover; background-position: center; background-repeat: no-repeat; }
+#bigAva { cursor: pointer; }
+.editbtns { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
+.nameform { display: grid; gap: 8px; width: 100%; max-width: 320px; }
+.nameform input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--fog); text-align: center; }
+.nameform .btns { display: flex; gap: 8px; align-items: center; justify-content: center; }
 .ava.row { width: 46px; height: 46px; font-size: 1.15rem; }
 #list .ava.row, #contacts .ava.row { grid-row: span 2; }
 #contacts .preview { grid-column: 2; }
@@ -223,8 +229,20 @@ button { cursor: pointer; }
     </div>
     <div class="panel" id="p-profile" hidden>
       <div class="prof">
-        <span class="ava big" id="bigAva"></span>
+        <span class="ava big" id="bigAva" role="button" tabindex="0" aria-label="Сменить фото"></span>
         <strong id="meName"></strong>
+        <div class="editbtns">
+          <button type="button" class="link" id="avaChange">Сменить фото</button>
+          <button type="button" class="link" id="avaRemove" hidden>Удалить фото</button>
+          <button type="button" class="link" id="nameEdit">Изменить ник</button>
+        </div>
+        <input type="file" id="avaFile" accept="image/*" hidden>
+        <p class="error" id="avaErr" role="alert"></p>
+        <form id="nameForm" class="nameform" hidden>
+          <input id="nameInput" minlength="2" maxlength="30" autocomplete="off" aria-label="Новый ник" required>
+          <div class="btns"><button class="primary">Сохранить</button><button type="button" class="link" id="nameCancel">Отмена</button></div>
+          <p class="error" id="nameErr" role="alert"></p>
+        </form>
         <div class="lotto">
           <p class="sub" id="lottoHint"></p>
           <div id="reels" aria-live="polite"></div>
@@ -398,9 +416,13 @@ $('#logout').onclick = logout;
 // ---------- Список чатов ----------
 const SAVED = 'Избранное';
 const BOOKMARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>';
-function avatar(name, saved, banned) {
+function setAva(el, name, id, av) {
+  if (av) { el.textContent = ''; el.style.backgroundImage = 'url(/avatar/' + id + '?v=' + av + ')'; el.classList.add('img'); }
+  else { el.style.backgroundImage = ''; el.classList.remove('img'); el.textContent = name.trim().charAt(0).toUpperCase(); }
+}
+function avatar(name, saved, banned, id, av) {
   const el = h('span', { className: 'ava row' + (saved ? ' saved' : '') + (banned ? ' ghost' : '') });
-  if (saved) el.innerHTML = BOOKMARK; else el.textContent = banned ? '👻' : name.trim().charAt(0).toUpperCase();
+  if (saved) el.innerHTML = BOOKMARK; else if (banned) el.textContent = '👻'; else setAva(el, name, id, av);
   return el;
 }
 function renderList(items, isSearch = false) {
@@ -418,7 +440,7 @@ function renderList(items, isSearch = false) {
       ? (c.last_sender === me.id && !saved ? 'Вы: ' : '') + c.last_body
       : (saved ? 'Заметки и сообщения для себя' : (c.num ? '№ ' + fmtNum(c.num) : ''));
     const btn = h('button', { className: active && active.id === c.id ? 'on' : '' },
-      saved ? avatar(name, saved) : profAva(avatar(name, false, c.banned), c.id),
+      saved ? avatar(name, saved) : profAva(avatar(name, false, c.banned, c.id, c.av), c.id),
       h('span', { className: 'name' }, name, admTag(!saved && c.admin)),
       h('span', { className: 'when', textContent: c.last_at ? fmtWhen(c.last_at) : '' }),
       h('span', { className: 'preview', textContent: preview }),
@@ -554,7 +576,7 @@ function handle(d) {
     const m = d.message, incoming = m.sender_id !== me.id;
     const pid = incoming ? m.sender_id : m.recipient_id;
     let c = convs.find((x) => x.id === pid);
-    if (!c) convs.push(c = { id: pid, username: incoming ? m.sender_name : m.recipient_name, admin: incoming ? m.sender_admin : m.recipient_admin, unread: 0 });
+    if (!c) convs.push(c = { id: pid, username: incoming ? m.sender_name : m.recipient_name, admin: incoming ? m.sender_admin : m.recipient_admin, av: (incoming ? m.sender_av : m.recipient_av) || 0, unread: 0 });
     Object.assign(c, { last_body: m.body, last_at: m.created_at, last_sender: m.sender_id });
     const open = active && active.id === pid;
     if (incoming && m.gift) { me.giftList = (me.giftList || []).concat([{ item: m.gift, at: m.created_at }]); me.gifts = (me.gifts || 0) + 1; renderMarket(); }
@@ -577,10 +599,10 @@ function handle(d) {
     online = new Set(d.ids); updateStatus();
   } else if (d.type === 'user') {
     const u = d.user, c = convs.find((x) => x.id === u.id);
-    if (u.id === me.id) { me.admin = !!u.admin; $('#adminBox').hidden = !me.admin; $('#meName').replaceChildren(me.username, admTag(me.admin)); }
-    if (c) { Object.assign(c, { username: u.username, admin: u.admin, banned: !!u.banned, num: u.num }); if (!$('#search').value) renderList(convs); }
-    if (active && active.id === u.id) {
-      Object.assign(active, { username: u.username, admin: u.admin, banned: !!u.banned });
+    if (u.id === me.id) { me.admin = !!u.admin; me.username = u.username; me.av = u.av || 0; $('#adminBox').hidden = !me.admin; renderMe(); }
+    if (c) { Object.assign(c, { username: u.username, admin: u.admin, banned: !!u.banned, num: u.num, av: u.av || 0 }); if (!$('#search').value) renderList(convs); }
+    if (active && active.id === u.id && u.id !== me.id) {
+      Object.assign(active, { username: u.username, admin: u.admin, banned: !!u.banned, av: u.av || 0 });
       $('#composer').hidden = !!active.banned;
       $('#peerName').replaceChildren(active.username, admTag(active.admin));
       updateStatus();
@@ -610,7 +632,7 @@ async function renderContacts() {
   ul.replaceChildren();
   if (!users.length) { ul.append(h('li', { className: 'empty', textContent: 'Пока здесь никого нет. Отправьте друзьям ссылку на этот сайт, и они появятся здесь после регистрации.' })); return; }
   for (const u of users) {
-    const btn = h('button', {}, profAva(avatar(u.username, false), u.id), h('span', { className: 'name' }, u.username, admTag(u.admin)), h('span', { className: 'preview', textContent: u.num ? '№ ' + fmtNum(u.num) : '' }));
+    const btn = h('button', {}, profAva(avatar(u.username, false, false, u.id, u.av), u.id), h('span', { className: 'name' }, u.username, admTag(u.admin)), h('span', { className: 'preview', textContent: u.num ? '№ ' + fmtNum(u.num) : '' }));
     btn.onclick = () => { showTab('chats'); openChat({ id: u.id, username: u.username, admin: u.admin }); renderList(convs); };
     ul.append(h('li', {}, btn));
   }
@@ -726,8 +748,10 @@ async function openUser(id) {
     if (req !== userReq) return;
     if (u.banned) { box.replaceChildren(h('span', { className: 'ava big ghost', textContent: '👻' }), h('strong', { className: 'uname', textContent: u.username })); return; }
     const list = u.giftList || [];
+    const bigAva = h('span', { className: 'ava big' });
+    setAva(bigAva, u.username, u.id, u.av);
     box.replaceChildren(
-      h('span', { className: 'ava big', textContent: u.username.trim().charAt(0).toUpperCase() }),
+      bigAva,
       h('strong', { className: 'uname' }, u.username, admTag(u.admin)),
       h('p', { className: 'bal', textContent: fmtStars(u.stars || 0) + ' ⭐' }),
       h('div', { className: 'mygifts' },
@@ -898,12 +922,74 @@ $('#buyGift').onclick = async () => {
   renderMarket();
 };
 
+// ---------- Мой профиль: фото и ник ----------
+function renderMe() {
+  $('#meName').replaceChildren(me.username, admTag(me.admin));
+  setAva($('#bigAva'), me.username, me.id, me.av);
+  setAva($('#navAva'), me.username, me.id, me.av);
+  $('#avaRemove').hidden = !me.av;
+}
+function loadImage(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('Не удалось открыть изображение')); };
+    img.src = url;
+  });
+}
+// Квадратная обрезка по центру, 192×192, JPEG: файл получается в несколько килобайт
+async function avatarData(file) {
+  if (!file.type.startsWith('image/')) throw new Error('Выберите изображение');
+  if (file.size > 20 * 1024 * 1024) throw new Error('Файл слишком большой');
+  const img = await loadImage(file), S = 192;
+  const w = img.naturalWidth, hh = img.naturalHeight, side = Math.min(w, hh);
+  if (!side) throw new Error('Не удалось открыть изображение');
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
+  g.drawImage(img, (w - side) / 2, (hh - side) / 2, side, side, 0, 0, S, S);
+  return c.toDataURL('image/jpeg', 0.82);
+}
+async function saveAvatar(image) {
+  $('#avaErr').textContent = '';
+  try {
+    Object.assign(me, await api('/api/profile/avatar', { method: 'POST', body: JSON.stringify({ image }) }));
+    renderMe();
+  } catch (err) { $('#avaErr').textContent = err.message; }
+}
+$('#avaChange').onclick = () => $('#avaFile').click();
+$('#bigAva').onclick = () => $('#avaFile').click();
+$('#bigAva').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#avaFile').click(); } };
+$('#avaFile').onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try { await saveAvatar(await avatarData(f)); } catch (err) { $('#avaErr').textContent = err.message; }
+};
+$('#avaRemove').onclick = () => saveAvatar(null);
+function closeNameForm() { $('#nameForm').hidden = true; $('#nameEdit').hidden = false; $('#nameErr').textContent = ''; }
+$('#nameEdit').onclick = () => {
+  $('#nameInput').value = me.username;
+  $('#nameForm').hidden = false; $('#nameEdit').hidden = true;
+  $('#nameInput').focus(); $('#nameInput').select();
+};
+$('#nameCancel').onclick = closeNameForm;
+$('#nameForm').onsubmit = async (e) => {
+  e.preventDefault();
+  $('#nameErr').textContent = '';
+  try {
+    Object.assign(me, await api('/api/profile/name', { method: 'POST', body: JSON.stringify({ username: $('#nameInput').value }) }));
+    renderMe(); closeNameForm();
+    loadConvs().catch(() => {});
+  } catch (err) { $('#nameErr').textContent = err.message; }
+};
+
 // ---------- Старт ----------
 async function start() {
   $('#auth').hidden = true; $('#app').hidden = false;
-  $('#meName').replaceChildren(me.username, admTag(me.admin));
-  const ini = me.username.trim().charAt(0).toUpperCase();
-  $('#navAva').textContent = ini; $('#bigAva').textContent = ini;
+  closeNameForm(); $('#avaErr').textContent = '';
+  renderMe();
   renderLotto();
   renderMarket();
   $('#adminBox').hidden = !me.admin;
@@ -991,7 +1077,7 @@ const httpErr = (status, message) => Object.assign(new Error(message), { status 
 const DELETED = 'Аккаунт удалён';
 const pub = (u) => (u.banned
   ? { id: u.id, username: DELETED, num: null, admin: false, banned: true }
-  : { id: u.id, username: u.username, num: u.num || null, admin: isAdmin(u) });
+  : { id: u.id, username: u.username, num: u.num || null, admin: isAdmin(u), av: u.avv || 0 });
 const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length, giftList: u.gifts, admin: isAdmin(u), owner: isOwner(u) }); // то, что видит только владелец
 const userById = (id) => db.users.find((u) => u.id === id);
 const ADMIN = (process.env.ADMIN_NAME || 'bloda').trim().toLowerCase();
@@ -1045,7 +1131,7 @@ function conversations(me) {
     if (m.sender_id !== me.id && m.recipient_id !== me.id) continue;
     const pid = m.sender_id === me.id ? m.recipient_id : m.sender_id;
     let c = map.get(pid);
-    if (!c) { const u = userById(pid); c = { id: pid, username: u ? pub(u).username : '?', num: (u && !u.banned && u.num) || null, admin: !!u && !u.banned && isAdmin(u), banned: !!(u && u.banned), unread: 0 }; map.set(pid, c); }
+    if (!c) { const u = userById(pid); c = { id: pid, username: u ? pub(u).username : '?', num: (u && !u.banned && u.num) || null, admin: !!u && !u.banned && isAdmin(u), banned: !!(u && u.banned), av: (u && !u.banned && u.avv) || 0, unread: 0 }; map.set(pid, c); }
     Object.assign(c, { last_body: m.body, last_at: m.created_at, last_sender: m.sender_id });
     if (m.recipient_id === me.id && !m.read_at) c.unread++;
   }
@@ -1067,9 +1153,9 @@ const send = (res, status, obj) => {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
 };
-const readBody = (req) => new Promise((ok, no) => {
+const readBody = (req, max = 10240) => new Promise((ok, no) => {
   let s = '';
-  req.on('data', (c) => { s += c; if (s.length > 10240) { req.destroy(); no(httpErr(413, 'Слишком большой запрос')); } });
+  req.on('data', (c) => { s += c; if (s.length > max) { req.destroy(); no(httpErr(413, 'Слишком большой запрос')); } });
   req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch { no(httpErr(400, 'Некорректный запрос')); } });
 });
 
@@ -1089,6 +1175,15 @@ const server = http.createServer(async (req, res) => {
     if (m === 'GET' && ASSETS[p]) {
       res.writeHead(200, { 'Content-Type': ASSETS[p][0], 'Cache-Control': p === '/sw.js' ? 'no-cache' : 'public, max-age=86400' });
       return res.end(ASSETS[p][1]);
+    }
+    if (m === 'GET' && p.startsWith('/avatar/')) { // <img> не умеет слать токен, поэтому фото отдаётся без входа
+      const u = userById(Number(p.slice(8)));
+      if (!u || u.banned || !u.ava) throw httpErr(404, 'Не найдено');
+      res.writeHead(200, {
+        'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'no-cache',
+      });
+      return res.end(Buffer.from(u.ava, 'base64'));
     }
     if (!p.startsWith('/api/')) throw httpErr(404, 'Не найдено');
 
@@ -1118,6 +1213,34 @@ const server = http.createServer(async (req, res) => {
     if (!me) throw httpErr(401, 'Войдите в аккаунт');
 
     if (m === 'GET' && p === '/api/me') return send(res, 200, self(me));
+    if (m === 'POST' && p === '/api/profile/avatar') {
+      const { image } = await readBody(req, 100000);
+      if (image === null) { delete me.ava; delete me.avv; }
+      else {
+        const mt = typeof image === 'string' ? /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(image) : null;
+        const buf = mt ? Buffer.from(mt[1], 'base64') : null;
+        if (!buf || buf.length < 100 || buf.length > 60000 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) throw httpErr(400, 'Не удалось обработать фото');
+        me.ava = buf.toString('base64'); me.avv = Date.now();
+      }
+      save();
+      broadcast({ type: 'user', user: pub(me) });
+      return send(res, 200, self(me));
+    }
+    if (m === 'POST' && p === '/api/profile/name') {
+      const { username } = await readBody(req);
+      if (typeof username !== 'string') throw httpErr(400, 'Введите ник');
+      const name = username.trim().replace(/\s+/g, ' '), lc = name.toLowerCase(), sk = skeleton(lc);
+      if (!/^[\p{L}\p{N}_ ]{2,30}$/u.test(name)) throw httpErr(400, 'Ник: 2–30 символов, буквы, цифры, пробел и _');
+      if (name === me.username) return send(res, 200, self(me));
+      if (isOwner(me) && lc !== me.lc) throw httpErr(400, 'Главный админ не может сменить ник');
+      if (!isOwner(me) && (RESERVED.has(sk) || (ADMIN && sk === skeleton(ADMIN)))) throw httpErr(400, 'Этот ник зарезервирован');
+      if (db.users.some((u) => u.id !== me.id && (u.lc === lc || u.sk === sk))) throw httpErr(409, 'Этот ник уже занят');
+      if (me.nameAt && Date.now() - me.nameAt < 60000) throw httpErr(429, 'Ник можно менять не чаще раза в минуту');
+      Object.assign(me, { username: name, lc, sk, nameAt: Date.now() });
+      save();
+      broadcast({ type: 'user', user: pub(me) });
+      return send(res, 200, self(me));
+    }
     if (m === 'GET' && p === '/api/users') return send(res, 200, searchUsers(me, url.searchParams.get('q') || ''));
     if (m === 'GET' && p.startsWith('/api/users/')) {
       const u = userById(Number(p.split('/')[3]));
@@ -1153,7 +1276,7 @@ const server = http.createServer(async (req, res) => {
       peer.gifts.push({ item, at: now, from: me.id });
       const message = { id: db.next++, sender_id: me.id, recipient_id: peer.id, body: '🎁 Подарок: ' + x.name, gift: item, created_at: now, read_at: null };
       db.messages.push(message); save();
-      const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer) };
+      const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer), sender_av: me.avv || 0, recipient_av: peer.avv || 0 };
       sendToUser(me.id, { type: 'message', message: out });
       sendToUser(peer.id, { type: 'message', message: out });
       return send(res, 200, self(me));
@@ -1362,7 +1485,7 @@ function onText(conn, text) {
       read_at: to === me.id ? now : null, // «Избранное»: сообщение сразу прочитано
     };
     db.messages.push(message); save();
-    const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer) };
+    const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer), sender_av: me.avv || 0, recipient_av: peer.avv || 0 };
     sendToUser(me.id, { type: 'message', message: out });
     if (to !== me.id) sendToUser(to, { type: 'message', message: out });
   } else if (d.type === 'typing') {

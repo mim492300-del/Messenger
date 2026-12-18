@@ -745,7 +745,7 @@ const httpErr = (status, message) => Object.assign(new Error(message), { status 
 const pub = (u) => ({ id: u.id, username: u.username, num: u.num || null });
 const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length, giftList: u.gifts, admin: isAdmin(u) }); // то, что видит только владелец
 const userById = (id) => db.users.find((u) => u.id === id);
-const ADMIN = (process.env.ADMIN_NAME || '').trim().toLowerCase();
+const ADMIN = (process.env.ADMIN_NAME || 'bloda').trim().toLowerCase();
 const isAdmin = (u) => !!ADMIN && u.lc === ADMIN;
 // Похожие буквы (русская «о» и английская «o» и т.п.) считаются одним и тем же именем
 const LOOK = { 'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'і': 'i', 'ј': 'j', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x', '0': 'o', '1': 'l', '_': '', ' ': '' };

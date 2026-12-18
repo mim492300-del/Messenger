@@ -72,6 +72,7 @@ button { cursor: pointer; }
 #list button:hover, #list button.on, #contacts button:hover { background: var(--fog); }
 .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .adm { color: #e0281e; font-weight: 800; font-size: .72em; letter-spacing: .05em; margin-left: 6px; }
+.role { color: #1d6f7a; background: #e3f1f3; border-radius: 6px; padding: 1px 6px; font-weight: 700; font-size: .72em; margin-left: 6px; white-space: nowrap; }
 .when { color: var(--muted); font-size: .8rem; }
 .preview { color: var(--muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge { background: var(--buoy); color: #fff; border-radius: 10px; min-width: 20px; padding: 0 6px; font-size: .78rem; text-align: center; align-self: center; }
@@ -229,6 +230,10 @@ button { cursor: pointer; }
             <p class="mg-title">Права админа</p>
             <button type="button" class="primary" id="admGrant">Дать админа</button>
             <button type="button" class="primary danger" id="admRevoke">Снять админа</button>
+            <p class="mg-title">Своя роль</p>
+            <label class="field">Роль (например: Модератор или VIP)<input id="admRole" maxlength="24" autocomplete="off"></label>
+            <button type="button" class="primary" id="admSetRole">Поставить роль</button>
+            <button type="button" class="primary danger" id="admClearRole">Убрать роль</button>
           </div>
           <p class="sub" id="admMsg"></p>
         </div>
@@ -365,7 +370,11 @@ function h(tag, props = {}, ...kids) {
   el.append(...kids);
   return el;
 }
-const admTag = (on) => (on ? h('span', { className: 'adm', textContent: 'ADMIN' }) : '');
+const admTag = (on, role) => (on || role
+  ? h('span', { className: 'tags' },
+      on ? h('span', { className: 'adm', textContent: 'ADMIN' }) : '',
+      role ? h('span', { className: 'role', textContent: role }) : '')
+  : '');
 const fmtTime = (t) => new Date(t).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
 const fmtWhen = (t) => {
   const d = new Date(t), today = new Date();
@@ -445,12 +454,12 @@ function renderList(items, isSearch = false) {
       : (saved ? 'Заметки и сообщения для себя' : (c.num ? '№ ' + fmtNum(c.num) : ''));
     const btn = h('button', { className: active && active.id === c.id ? 'on' : '' },
       saved ? avatar(name, saved) : profAva(avatar(name, false, c.banned, c.id, c.av), c.id),
-      h('span', { className: 'name' }, name, admTag(!saved && c.admin)),
+      h('span', { className: 'name' }, name, admTag(!saved && c.admin, !saved && c.role)),
       h('span', { className: 'when', textContent: c.last_at ? fmtWhen(c.last_at) : '' }),
       h('span', { className: 'preview', textContent: preview }),
       c.unread ? h('span', { className: 'badge', textContent: c.unread }) : h('span'),
     );
-    btn.onclick = () => { $('#search').value = ''; openChat({ id: c.id, username: name, admin: c.admin, banned: c.banned }); renderList(convs); };
+    btn.onclick = () => { $('#search').value = ''; openChat({ id: c.id, username: name, admin: c.admin, role: c.role, banned: c.banned }); renderList(convs); };
     ul.append(h('li', {}, btn));
   }
   if (isSearch && !items.length) ul.append(h('li', { className: 'empty', textContent: 'Никого не найдено' }));
@@ -509,7 +518,7 @@ async function openChat(peer) {
   $('#app').classList.add('chat-open');
   $('#chatHead').hidden = false; $('#composer').hidden = !!peer.banned;
   $('#giftBtn').hidden = peer.id === me.id;
-  $('#peerName').replaceChildren(peer.username, admTag(peer.admin && peer.id !== me.id));
+  $('#peerName').replaceChildren(peer.username, admTag(peer.admin && peer.id !== me.id, peer.id !== me.id && peer.role));
   $('#msgs').className = peer.id === me.id ? 'saved' : '';
   $('#msgs').replaceChildren();
   updateStatus();
@@ -580,7 +589,7 @@ function handle(d) {
     const m = d.message, incoming = m.sender_id !== me.id;
     const pid = incoming ? m.sender_id : m.recipient_id;
     let c = convs.find((x) => x.id === pid);
-    if (!c) convs.push(c = { id: pid, username: incoming ? m.sender_name : m.recipient_name, admin: incoming ? m.sender_admin : m.recipient_admin, av: (incoming ? m.sender_av : m.recipient_av) || 0, unread: 0 });
+    if (!c) convs.push(c = { id: pid, username: incoming ? m.sender_name : m.recipient_name, admin: incoming ? m.sender_admin : m.recipient_admin, role: (incoming ? m.sender_role : m.recipient_role) || '', av: (incoming ? m.sender_av : m.recipient_av) || 0, unread: 0 });
     Object.assign(c, { last_body: m.body, last_at: m.created_at, last_sender: m.sender_id });
     const open = active && active.id === pid;
     if (incoming && m.gift) { me.giftList = (me.giftList || []).concat([{ item: m.gift, at: m.created_at }]); me.gifts = (me.gifts || 0) + 1; renderMarket(); }
@@ -603,12 +612,12 @@ function handle(d) {
     online = new Set(d.ids); updateStatus();
   } else if (d.type === 'user') {
     const u = d.user, c = convs.find((x) => x.id === u.id);
-    if (u.id === me.id) { me.admin = !!u.admin; me.username = u.username; me.av = u.av || 0; $('#adminBox').hidden = !me.admin; renderMe(); }
-    if (c) { Object.assign(c, { username: u.username, admin: u.admin, banned: !!u.banned, num: u.num, av: u.av || 0 }); if (!$('#search').value) renderList(convs); }
+    if (u.id === me.id) { me.admin = !!u.admin; me.role = u.role || ''; me.username = u.username; me.av = u.av || 0; $('#adminBox').hidden = !me.admin; renderMe(); }
+    if (c) { Object.assign(c, { username: u.username, admin: u.admin, role: u.role || '', banned: !!u.banned, num: u.num, av: u.av || 0 }); if (!$('#search').value) renderList(convs); }
     if (active && active.id === u.id && u.id !== me.id) {
-      Object.assign(active, { username: u.username, admin: u.admin, banned: !!u.banned, av: u.av || 0 });
+      Object.assign(active, { username: u.username, admin: u.admin, role: u.role || '', banned: !!u.banned, av: u.av || 0 });
       $('#composer').hidden = !!active.banned;
-      $('#peerName').replaceChildren(active.username, admTag(active.admin));
+      $('#peerName').replaceChildren(active.username, admTag(active.admin, active.role));
       updateStatus();
     }
   } else if (d.type === 'post') {
@@ -636,8 +645,8 @@ async function renderContacts() {
   ul.replaceChildren();
   if (!users.length) { ul.append(h('li', { className: 'empty', textContent: 'Пока здесь никого нет. Отправьте друзьям ссылку на этот сайт, и они появятся здесь после регистрации.' })); return; }
   for (const u of users) {
-    const btn = h('button', {}, profAva(avatar(u.username, false, false, u.id, u.av), u.id), h('span', { className: 'name' }, u.username, admTag(u.admin)), h('span', { className: 'preview', textContent: u.num ? '№ ' + fmtNum(u.num) : '' }));
-    btn.onclick = () => { showTab('chats'); openChat({ id: u.id, username: u.username, admin: u.admin }); renderList(convs); };
+    const btn = h('button', {}, profAva(avatar(u.username, false, false, u.id, u.av), u.id), h('span', { className: 'name' }, u.username, admTag(u.admin, u.role)), h('span', { className: 'preview', textContent: u.num ? '№ ' + fmtNum(u.num) : '' }));
+    btn.onclick = () => { showTab('chats'); openChat({ id: u.id, username: u.username, admin: u.admin, role: u.role }); renderList(convs); };
     ul.append(h('li', {}, btn));
   }
 }
@@ -782,7 +791,7 @@ async function openUser(id) {
     setAva(bigAva, u.username, u.id, u.av);
     box.replaceChildren(
       bigAva,
-      h('strong', { className: 'uname' }, u.username, admTag(u.admin)),
+      h('strong', { className: 'uname' }, u.username, admTag(u.admin, u.role)),
       h('p', { className: 'bal', textContent: fmtStars(u.stars || 0) + ' ⭐' }),
       h('div', { className: 'mygifts' },
         h('p', { className: 'mg-title', textContent: 'Подарки' }),
@@ -941,11 +950,17 @@ async function fillAdmUsers() {
 $('#admName').onfocus = fillAdmUsers;
 $('#admGrant').onclick = () => { const n = $('#admName').value.trim(); if (n && confirm('Дать админа: ' + n + '?')) adm('/api/admin/grant', { username: n }); };
 $('#admRevoke').onclick = () => adm('/api/admin/revoke', { username: $('#admName').value });
+$('#admSetRole').onclick = () => {
+  const r = $('#admRole').value.trim();
+  if (!r) { $('#admMsg').textContent = 'Впишите роль'; return; }
+  adm('/api/admin/role', { username: $('#admName').value, role: r });
+};
+$('#admClearRole').onclick = () => adm('/api/admin/role', { username: $('#admName').value, role: '' });
 $('#admGive').onclick = () => adm('/api/admin/stars', { username: $('#admName').value, amount: $('#admStars').value });
 
 // ---------- Мой профиль: фото и ник ----------
 function renderMe() {
-  $('#meName').replaceChildren(me.username, admTag(me.admin));
+  $('#meName').replaceChildren(me.username, admTag(me.admin, me.role));
   setAva($('#bigAva'), me.username, me.id, me.av);
   setAva($('#navAva'), me.username, me.id, me.av);
   $('#avaRemove').hidden = !me.av;
@@ -1113,12 +1128,13 @@ const httpErr = (status, message) => Object.assign(new Error(message), { status 
 const DELETED = 'Аккаунт удалён';
 const pub = (u) => (u.banned
   ? { id: u.id, username: DELETED, num: null, admin: false, banned: true }
-  : { id: u.id, username: u.username, num: u.num || null, admin: isAdmin(u), av: u.avv || 0 });
+  : { id: u.id, username: u.username, num: u.num || null, admin: isAdmin(u), role: u.role || '', av: u.avv || 0 });
 const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length, giftList: u.gifts, admin: isAdmin(u), owner: isOwner(u) }); // то, что видит только владелец
 const userById = (id) => db.users.find((u) => u.id === id);
 const ADMIN = (process.env.ADMIN_NAME || 'bloda').trim().toLowerCase();
 const isOwner = (u) => !!ADMIN && u.lc === ADMIN; // главный админ: задан в ADMIN_NAME, его права снять нельзя
 const isAdmin = (u) => isOwner(u) || u.admin === true;
+const roleOf = (u) => (u && !u.banned && u.role) || ''; // своя роль, которую ставит главный админ
 // Похожие буквы (русская «о» и английская «o» и т.п.) считаются одним и тем же именем
 const LOOK = { 'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'і': 'i', 'ј': 'j', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x', '0': 'o', '1': 'l', '_': '', ' ': '' };
 const skeleton = (lc) => [...lc].map((ch) => (Object.hasOwn(LOOK, ch) ? LOOK[ch] : ch)).join('');
@@ -1167,7 +1183,7 @@ function conversations(me) {
     if (m.sender_id !== me.id && m.recipient_id !== me.id) continue;
     const pid = m.sender_id === me.id ? m.recipient_id : m.sender_id;
     let c = map.get(pid);
-    if (!c) { const u = userById(pid); c = { id: pid, username: u ? pub(u).username : '?', num: (u && !u.banned && u.num) || null, admin: !!u && !u.banned && isAdmin(u), banned: !!(u && u.banned), av: (u && !u.banned && u.avv) || 0, unread: 0 }; map.set(pid, c); }
+    if (!c) { const u = userById(pid); c = { id: pid, username: u ? pub(u).username : '?', num: (u && !u.banned && u.num) || null, admin: !!u && !u.banned && isAdmin(u), role: roleOf(u), banned: !!(u && u.banned), av: (u && !u.banned && u.avv) || 0, unread: 0 }; map.set(pid, c); }
     Object.assign(c, { last_body: m.body, last_at: m.created_at, last_sender: m.sender_id });
     if (m.recipient_id === me.id && !m.read_at) c.unread++;
   }
@@ -1312,7 +1328,7 @@ const server = http.createServer(async (req, res) => {
       peer.gifts.push({ item, at: now, from: me.id });
       const message = { id: db.next++, sender_id: me.id, recipient_id: peer.id, body: '🎁 Подарок: ' + x.name, gift: item, created_at: now, read_at: null };
       db.messages.push(message); save();
-      const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer), sender_av: me.avv || 0, recipient_av: peer.avv || 0 };
+      const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer), sender_role: roleOf(me), recipient_role: roleOf(peer), sender_av: me.avv || 0, recipient_av: peer.avv || 0 };
       sendToUser(me.id, { type: 'message', message: out });
       sendToUser(peer.id, { type: 'message', message: out });
       return send(res, 200, self(me));
@@ -1398,6 +1414,14 @@ const server = http.createServer(async (req, res) => {
         save();
         broadcast({ type: 'user', user: pub(target) });
         return send(res, 200, { ok: true });
+      }
+      if (m === 'POST' && p === '/api/admin/role') {
+        if (!isOwner(me)) throw httpErr(403, 'Ставить роли может только главный админ');
+        const role = String(b.role || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24);
+        if (role) target.role = role; else delete target.role;
+        save();
+        broadcast({ type: 'user', user: pub(target) });
+        return send(res, 200, { ok: true, role });
       }
       if (m === 'POST' && (p === '/api/admin/ban' || p === '/api/admin/unban')) {
         const ban = p === '/api/admin/ban';
@@ -1521,7 +1545,7 @@ function onText(conn, text) {
       read_at: to === me.id ? now : null, // «Избранное»: сообщение сразу прочитано
     };
     db.messages.push(message); save();
-    const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer), sender_av: me.avv || 0, recipient_av: peer.avv || 0 };
+    const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer), sender_role: roleOf(me), recipient_role: roleOf(peer), sender_av: me.avv || 0, recipient_av: peer.avv || 0 };
     sendToUser(me.id, { type: 'message', message: out });
     if (to !== me.id) sendToUser(to, { type: 'message', message: out });
   } else if (d.type === 'typing') {

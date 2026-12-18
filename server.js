@@ -203,6 +203,10 @@ button { cursor: pointer; }
           <button type="button" class="primary" id="admGive">Изменить звёзды</button>
           <button type="button" class="primary danger" id="admBan">Забанить</button>
           <button type="button" class="primary" id="admUnban">Разбанить</button>
+          <div id="ownerBox" hidden>
+            <button type="button" class="primary" id="admGrant">Дать админа</button>
+            <button type="button" class="primary danger" id="admRevoke">Снять админа</button>
+          </div>
           <p class="sub" id="admMsg"></p>
         </div>
       </div>
@@ -531,6 +535,7 @@ function handle(d) {
     online = new Set(d.ids); updateStatus();
   } else if (d.type === 'user') {
     const u = d.user, c = convs.find((x) => x.id === u.id);
+    if (u.id === me.id) { me.admin = !!u.admin; $('#adminBox').hidden = !me.admin; $('#meName').replaceChildren(me.username, admTag(me.admin)); }
     if (c) { Object.assign(c, { username: u.username, admin: u.admin, banned: !!u.banned, num: u.num }); if (!$('#search').value) renderList(convs); }
     if (active && active.id === u.id) {
       Object.assign(active, { username: u.username, admin: u.admin, banned: !!u.banned });
@@ -711,6 +716,8 @@ async function adm(path, body) {
 $('#admReset').onclick = () => adm('/api/admin/password', { username: $('#admName').value, password: $('#admPass').value });
 $('#admBan').onclick = () => { const n = $('#admName').value.trim(); if (n && confirm('Забанить ' + n + '?')) adm('/api/admin/ban', { username: n }); };
 $('#admUnban').onclick = () => adm('/api/admin/unban', { username: $('#admName').value });
+$('#admGrant').onclick = () => { const n = $('#admName').value.trim(); if (n && confirm('Дать админа: ' + n + '?')) adm('/api/admin/grant', { username: n }); };
+$('#admRevoke').onclick = () => adm('/api/admin/revoke', { username: $('#admName').value });
 $('#admGive').onclick = () => adm('/api/admin/stars', { username: $('#admName').value, amount: $('#admStars').value });
 $('#buyGift').onclick = async () => {
   $('#buyGift').disabled = true;
@@ -731,6 +738,7 @@ async function start() {
   renderLotto();
   renderMarket();
   $('#adminBox').hidden = !me.admin;
+  $('#ownerBox').hidden = !me.owner;
   showTab('chats');
   try { await loadConvs(); } catch {}
   connect();
@@ -815,10 +823,11 @@ const DELETED = 'Аккаунт удалён';
 const pub = (u) => (u.banned
   ? { id: u.id, username: DELETED, num: null, admin: false, banned: true }
   : { id: u.id, username: u.username, num: u.num || null, admin: isAdmin(u) });
-const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length, giftList: u.gifts, admin: isAdmin(u) }); // то, что видит только владелец
+const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length, giftList: u.gifts, admin: isAdmin(u), owner: isOwner(u) }); // то, что видит только владелец
 const userById = (id) => db.users.find((u) => u.id === id);
 const ADMIN = (process.env.ADMIN_NAME || 'bloda').trim().toLowerCase();
-const isAdmin = (u) => !!ADMIN && u.lc === ADMIN;
+const isOwner = (u) => !!ADMIN && u.lc === ADMIN; // главный админ: задан в ADMIN_NAME, его права снять нельзя
+const isAdmin = (u) => isOwner(u) || u.admin === true;
 // Похожие буквы (русская «о» и английская «o» и т.п.) считаются одним и тем же именем
 const LOOK = { 'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'і': 'i', 'ј': 'j', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x', '0': 'o', '1': 'l', '_': '', ' ': '' };
 const skeleton = (lc) => [...lc].map((ch) => (Object.hasOwn(LOOK, ch) ? LOOK[ch] : ch)).join('');
@@ -989,6 +998,16 @@ const server = http.createServer(async (req, res) => {
         const pw = String(b.password || '');
         if (pw.length < 6 || pw.length > 72) throw httpErr(400, 'Пароль: от 6 до 72 символов');
         target.pw = await hashPw(pw); save();
+        return send(res, 200, { ok: true });
+      }
+      if (m === 'POST' && (p === '/api/admin/grant' || p === '/api/admin/revoke')) {
+        if (!isOwner(me)) throw httpErr(403, 'Назначать админов может только главный админ');
+        const grant = p === '/api/admin/grant';
+        if (grant && target.banned) throw httpErr(400, 'Аккаунт забанен');
+        if (!grant && isOwner(target)) throw httpErr(400, 'Нельзя снять права с главного админа');
+        if (grant) target.admin = true; else delete target.admin;
+        save();
+        broadcast({ type: 'user', user: pub(target) });
         return send(res, 200, { ok: true });
       }
       if (m === 'POST' && (p === '/api/admin/ban' || p === '/api/admin/unban')) {

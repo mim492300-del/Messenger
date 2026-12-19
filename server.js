@@ -95,6 +95,18 @@ button { cursor: pointer; }
 .mine .tick::before { content: " ✓"; }
 .mine.read .tick::before { content: " ✓✓"; }
 #composer { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid var(--line); align-items: flex-end; }
+#composer { position: relative; }
+#attachMenu { position: absolute; right: 12px; bottom: calc(100% + 6px); z-index: 5; display: grid; min-width: 210px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); overflow: hidden; }
+#attachMenu button { background: none; border: 0; padding: 13px 14px; text-align: left; font: inherit; color: inherit; }
+#attachMenu button + button { border-top: 1px solid var(--line); }
+#upBar { padding: 6px 14px; font-size: .85rem; color: var(--muted); background: var(--fog); border-top: 1px solid var(--line); }
+.att { display: block; max-width: 100%; max-height: 320px; border-radius: 10px; margin-bottom: 4px; background: #0001; }
+video.att { width: min(280px, 100%); }
+a.filecard { display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; min-width: 180px; padding: 2px 0 4px; }
+.filecard .fic { font-size: 1.8rem; line-height: 1; }
+.filecard .fnm { display: grid; min-width: 0; }
+.filecard b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.filecard small { opacity: .7; }
 #text { flex: 1; resize: none; max-height: 140px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--fog); }
 
 #tabs { position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 2px; padding: 6px; background: #222c3a; border-radius: 34px; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
@@ -312,10 +324,18 @@ button { cursor: pointer; }
       <button type="button" class="link" id="chJoin" hidden></button>
     </div>
     <div id="msgs"><p class="placeholder">Выберите чат или найдите человека по имени.</p></div>
+    <div id="upBar" hidden></div>
     <form id="composer" hidden>
       <button type="button" class="gbtn" id="giftBtn" aria-label="Подарить подарок">🎁</button>
       <textarea id="text" rows="1" maxlength="4000" placeholder="Сообщение" aria-label="Сообщение"></textarea>
+      <button type="button" class="gbtn" id="attachBtn" aria-label="Прикрепить фото, видео или файл" aria-haspopup="true">📎</button>
       <button class="primary">Отправить</button>
+      <div id="attachMenu" hidden>
+        <button type="button" data-k="media">🖼 Фото или видео</button>
+        <button type="button" data-k="file">📄 Файл</button>
+      </div>
+      <input type="file" id="fileMedia" accept="image/*,video/*" multiple hidden>
+      <input type="file" id="fileAny" multiple hidden>
     </form>
   </section>
 </div>
@@ -501,17 +521,34 @@ function giftCard(m, mine) {
     h('span', { className: 'meta', textContent: fmtTime(m.created_at) }),
   );
 }
+const MAX_FILE = 20 * 1024 * 1024;
+const fmtSize = (n) => n < 1024 ? n + ' Б' : n < 1048576 ? Math.round(n / 1024) + ' КБ' : (n / 1048576).toFixed(1) + ' МБ';
+const lastText = (m) => m.body || (m.file ? (m.file.kind === 'image' ? '🖼 Фото' : m.file.kind === 'video' ? '🎞 Видео' : '📎 ' + m.file.name) : '');
+function fileNode(f) {
+  const url = '/file/' + f.id;
+  if (f.kind === 'image') return h('a', { href: url, target: '_blank', rel: 'noopener' }, h('img', { className: 'att', src: url, alt: f.name }));
+  if (f.kind === 'video') return h('video', { className: 'att', src: url, controls: true, preload: 'metadata', playsInline: true });
+  return h('a', { className: 'filecard', href: url + '?dl=1', download: f.name },
+    h('span', { className: 'fic', textContent: '📄' }),
+    h('span', { className: 'fnm' }, h('b', { textContent: f.name }), h('small', { textContent: fmtSize(f.size) })));
+}
 function addMsg(m) {
   const mine = m.sender_id === me.id;
   const box = $('#msgs');
   box.querySelector('.placeholder')?.remove();
   const el = m.gift ? giftCard(m, mine) : h('div', { className: 'msg' + (mine ? ' mine' : '') + (m.read_at ? ' read' : '') },
-    document.createTextNode(m.body),
+    ...(m.file ? [fileNode(m.file)] : []),
+    ...(m.body ? [document.createTextNode(m.body)] : []),
     h('span', { className: 'meta' }, fmtTime(m.created_at), h('span', { className: 'tick' })),
   );
   const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80 || mine;
   box.append(el);
-  if (stick) box.scrollTop = box.scrollHeight;
+  if (stick) {
+    box.scrollTop = box.scrollHeight;
+    const down = () => { box.scrollTop = box.scrollHeight; };
+    el.querySelectorAll('img').forEach((x) => x.addEventListener('load', down));
+    el.querySelectorAll('video').forEach((x) => x.addEventListener('loadedmetadata', down));
+  }
 }
 
 function updateStatus() {
@@ -527,7 +564,7 @@ function updateStatus() {
 async function openChat(peer) {
   active = peer; activeCh = null; $('#chJoin').hidden = true;
   $('#app').classList.add('chat-open');
-  $('#chatHead').hidden = false; $('#composer').hidden = !!peer.banned;
+  $('#chatHead').hidden = false; $('#composer').hidden = !!peer.banned; $('#attachBtn').hidden = false;
   $('#giftBtn').hidden = peer.id === me.id;
   $('#peerName').replaceChildren(peer.username, admTag(peer.admin && peer.id !== me.id, peer.id !== me.id && peer.role));
   $('#msgs').className = peer.id === me.id ? 'saved' : '';
@@ -571,6 +608,52 @@ $('#text').oninput = () => {
   autosize();
   if (active && active.id !== me.id && Date.now() - lastTyping > 2000) { lastTyping = Date.now(); wsSend({ type: 'typing', to: active.id }); }
 };
+const attachMenu = $('#attachMenu');
+$('#attachBtn').onclick = (e) => { e.stopPropagation(); attachMenu.hidden = !attachMenu.hidden; };
+document.addEventListener('click', (e) => { if (!e.target.closest('#attachMenu')) attachMenu.hidden = true; });
+attachMenu.onclick = (e) => {
+  const k = e.target.closest('button') && e.target.closest('button').dataset.k;
+  if (!k) return;
+  attachMenu.hidden = true;
+  $(k === 'media' ? '#fileMedia' : '#fileAny').click();
+};
+['#fileMedia', '#fileAny'].forEach((sel) => {
+  $(sel).onchange = (e) => { const list = [...e.target.files]; e.target.value = ''; sendFiles(list); };
+});
+function uploadFile(f, label) {
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', '/api/upload?name=' + encodeURIComponent(f.name));
+    x.setRequestHeader('Authorization', 'Bearer ' + token);
+    x.setRequestHeader('Content-Type', f.type || 'application/octet-stream');
+    x.upload.onprogress = (e) => {
+      if (e.lengthComputable) $('#upBar').textContent = label + ' ' + Math.round(e.loaded / e.total * 100) + '%';
+    };
+    x.onload = () => {
+      let d = {}; try { d = JSON.parse(x.responseText); } catch (err) {}
+      if (x.status === 200) ok(d); else no(new Error(d.error || 'Не удалось загрузить файл'));
+    };
+    x.onerror = () => no(new Error('Нет связи. Файл не отправлен'));
+    x.send(f);
+  });
+}
+async function sendFiles(files) {
+  if (!active || activeCh) return;
+  const peer = active; let caption = $('#text').value.trim();
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    if (!f.size) continue;
+    if (f.size > MAX_FILE) { alert('«' + f.name + '» больше 20 МБ'); continue; }
+    const label = 'Отправка «' + (f.name.length > 24 ? f.name.slice(0, 21) + '…' : f.name) + '»' + (files.length > 1 ? ' (' + (i + 1) + ' из ' + files.length + ')' : '');
+    $('#upBar').hidden = false; $('#upBar').textContent = label + ' 0%';
+    try {
+      const d = await uploadFile(f, label);
+      if (!wsSend({ type: 'message', to: peer.id, file: d.id, body: caption })) throw new Error('Нет соединения. Попробуйте ещё раз');
+      if (caption) { caption = ''; $('#text').value = ''; autosize(); }
+    } catch (err) { alert(err.message); break; }
+  }
+  $('#upBar').hidden = true;
+}
 function autosize() { const t = $('#text'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; }
 
 // ---------- Соединение с сервером ----------
@@ -601,7 +684,7 @@ function handle(d) {
     const pid = incoming ? m.sender_id : m.recipient_id;
     let c = convs.find((x) => x.id === pid);
     if (!c) convs.push(c = { id: pid, username: incoming ? m.sender_name : m.recipient_name, admin: incoming ? m.sender_admin : m.recipient_admin, role: (incoming ? m.sender_role : m.recipient_role) || '', av: (incoming ? m.sender_av : m.recipient_av) || 0, unread: 0 });
-    Object.assign(c, { last_body: m.body, last_at: m.created_at, last_sender: m.sender_id });
+    Object.assign(c, { last_body: lastText(m), last_at: m.created_at, last_sender: m.sender_id });
     const open = active && active.id === pid;
     if (incoming && m.gift) { me.giftList = (me.giftList || []).concat([{ item: m.gift, at: m.created_at }]); me.gifts = (me.gifts || 0) + 1; renderMarket(); }
     if (incoming && !open) c.unread++;
@@ -862,7 +945,7 @@ function renderChBar() {
   $('#status').textContent = fmtSubs(c.subs); $('#status').className = '';
   $('#chJoin').hidden = c.mine;
   $('#chJoin').textContent = c.joined ? 'Отписаться' : 'Подписаться';
-  $('#composer').hidden = !c.canPost;
+  $('#composer').hidden = !c.canPost; $('#attachBtn').hidden = true;
 }
 async function openChannel(id) {
   try {
@@ -1102,7 +1185,7 @@ const ASSETS = {
 // ---------- Данные ----------
 // Если задана переменная DATABASE_URL, всё хранится в базе PostgreSQL (аккаунты не пропадают).
 // Иначе данные лежат в файле: на бесплатном хостинге он стирается при перезапуске.
-let db = { users: [], messages: [], channels: [], posts: [], next: 1, secret: crypto.randomBytes(32).toString('hex') };
+let db = { users: [], messages: [], channels: [], posts: [], files: {}, next: 1, secret: crypto.randomBytes(32).toString('hex') };
 let pool = null, chain = Promise.resolve(), timer;
 
 const upsert = () => pool.query(
@@ -1128,6 +1211,7 @@ async function init() {
     pool = new Pg.Pool({ connectionString: process.env.DATABASE_URL, max: 3, idleTimeoutMillis: 10000 });
     pool.on('error', (e) => console.error('Ошибка соединения с базой:', e.message));
     await pool.query('CREATE TABLE IF NOT EXISTS store (id INT PRIMARY KEY, data JSONB NOT NULL)');
+    await pool.query('CREATE TABLE IF NOT EXISTS files (id TEXT PRIMARY KEY, data BYTEA NOT NULL)');
     const r = await pool.query('SELECT data FROM store WHERE id = 1');
     if (r.rows[0]) db = { ...db, ...r.rows[0].data };
     console.log('Данные хранятся в базе данных.');
@@ -1199,7 +1283,7 @@ function conversations(me) {
     const pid = m.sender_id === me.id ? m.recipient_id : m.sender_id;
     let c = map.get(pid);
     if (!c) { const u = userById(pid); c = { id: pid, username: u ? pub(u).username : '?', num: (u && !u.banned && u.num) || null, admin: !!u && !u.banned && isAdmin(u), role: roleOf(u), banned: !!(u && u.banned), av: (u && !u.banned && u.avv) || 0, unread: 0 }; map.set(pid, c); }
-    Object.assign(c, { last_body: m.body, last_at: m.created_at, last_sender: m.sender_id });
+    Object.assign(c, { last_body: lastText(m), last_at: m.created_at, last_sender: m.sender_id });
     if (m.recipient_id === me.id && !m.read_at) c.unread++;
   }
   return [...map.values()].sort((a, b) => b.last_at - a.last_at);
@@ -1220,6 +1304,42 @@ const send = (res, status, obj) => {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
 };
+// ---------- Файлы: фото, видео, документы ----------
+const MAX_UPLOAD = 20 * 1024 * 1024;
+const UP_DIR = path.join(path.dirname(path.resolve(FILE)), 'uploads');
+const IMG_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
+const VID_TYPES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
+const fileKind = (t) => (IMG_TYPES.has(t) ? 'image' : VID_TYPES.has(t) ? 'video' : 'file');
+const cleanName = (n) => String(n || '').replace(/[\u0000-\u001f\u007f\\/:*?"<>|]/g, '_').trim().slice(0, 100) || 'файл';
+const lastText = (m) => m.body || (m.file ? (m.file.kind === 'image' ? '🖼 Фото' : m.file.kind === 'video' ? '🎞 Видео' : '📎 ' + m.file.name) : '');
+const uploadLog = new Map();
+async function putFile(id, buf) {
+  if (pool) { await pool.query('INSERT INTO files (id, data) VALUES ($1, $2)', [id, buf]); return; }
+  fs.mkdirSync(UP_DIR, { recursive: true });
+  await fs.promises.writeFile(path.join(UP_DIR, id), buf);
+}
+async function readFileChunk(id, start, end) { // end включительно
+  if (pool) {
+    const r = await pool.query('SELECT substring(data FROM $2::int FOR $3::int) AS d FROM files WHERE id = $1', [id, start + 1, end - start + 1]);
+    if (!r.rows[0]) throw httpErr(404, 'Файл не найден');
+    return r.rows[0].d;
+  }
+  let fd;
+  try { fd = await fs.promises.open(path.join(UP_DIR, id), 'r'); } catch { throw httpErr(404, 'Файл не найден'); }
+  try { const b = Buffer.alloc(end - start + 1); await fd.read(b, 0, b.length, start); return b; } finally { await fd.close(); }
+}
+const readRaw = (req, max) => new Promise((ok, no) => {
+  const chunks = []; let n = 0, failed = false;
+  req.on('data', (c) => {
+    n += c.length;
+    if (n > max) { if (!failed) { failed = true; no(httpErr(413, 'Файл слишком большой (максимум 20 МБ)')); } return; }
+    chunks.push(c);
+  });
+  req.on('end', () => { if (!failed) ok(Buffer.concat(chunks)); });
+  req.on('error', no);
+  req.on('aborted', () => no(httpErr(400, 'Загрузка прервана')));
+});
+
 const readBody = (req, max = 10240) => new Promise((ok, no) => {
   let s = '';
   req.on('data', (c) => { s += c; if (s.length > max) { req.destroy(); no(httpErr(413, 'Слишком большой запрос')); } });
@@ -1252,6 +1372,28 @@ const server = http.createServer(async (req, res) => {
       });
       return res.end(Buffer.from(u.ava, 'base64'));
     }
+    if (m === 'GET' && p.startsWith('/file/')) { // ссылка с длинным случайным кодом, как и фото профиля, отдаётся без входа
+      const id = p.slice(6), f = /^[a-f0-9]{32}$/.test(id) ? db.files[id] : null;
+      if (!f) throw httpErr(404, 'Не найдено');
+      const inline = f.kind !== 'file' && url.searchParams.get('dl') !== '1';
+      let start = 0, end = f.size - 1, code = 200;
+      const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (rg && (rg[1] || rg[2])) {
+        if (rg[1]) { start = Number(rg[1]); if (rg[2]) end = Math.min(Number(rg[2]), end); }
+        else start = Math.max(0, f.size - Number(rg[2]));
+        if (start > end || start >= f.size) { res.writeHead(416, { 'Content-Range': 'bytes */' + f.size }); return res.end(); }
+        code = 206;
+      }
+      const buf = await readFileChunk(id, start, end);
+      const headers = {
+        'Content-Type': inline ? f.type : 'application/octet-stream', 'Content-Length': buf.length, 'Accept-Ranges': 'bytes',
+        'Content-Disposition': (inline ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(f.name).replace(/'/g, '%27'),
+        'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Cache-Control': 'private, max-age=86400',
+      };
+      if (code === 206) headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + f.size;
+      res.writeHead(code, headers);
+      return res.end(buf);
+    }
     if (!p.startsWith('/api/')) throw httpErr(404, 'Не найдено');
 
     if (m === 'POST' && (p === '/api/register' || p === '/api/login')) {
@@ -1280,6 +1422,22 @@ const server = http.createServer(async (req, res) => {
     if (!me) throw httpErr(401, 'Войдите в аккаунт');
 
     if (m === 'GET' && p === '/api/me') return send(res, 200, self(me));
+    if (m === 'POST' && p === '/api/upload') {
+      const now = Date.now(), log = (uploadLog.get(me.id) || []).filter((t) => now - t < 60000);
+      if (log.length >= 15) throw httpErr(429, 'Слишком много загрузок. Подождите минуту.');
+      log.push(now); uploadLog.set(me.id, log);
+      const len = Number(req.headers['content-length']);
+      if (!len) throw httpErr(400, 'Пустой файл');
+      if (len > MAX_UPLOAD) throw httpErr(413, 'Файл слишком большой (максимум 20 МБ)');
+      const buf = await readRaw(req, MAX_UPLOAD);
+      if (!buf.length) throw httpErr(400, 'Пустой файл');
+      const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase() || 'application/octet-stream';
+      const id = crypto.randomBytes(16).toString('hex');
+      await putFile(id, buf);
+      const f = { owner: me.id, name: cleanName(url.searchParams.get('name')), size: buf.length, type, kind: fileKind(type), at: now };
+      db.files[id] = f; save();
+      return send(res, 200, { id, name: f.name, size: f.size, kind: f.kind });
+    }
     if (m === 'POST' && p === '/api/profile/avatar') {
       const { image } = await readBody(req, 100000);
       if (image === null) { delete me.ava; delete me.avv; }
@@ -1554,11 +1712,14 @@ function onText(conn, text) {
     const body = typeof d.body === 'string' ? d.body.trim() : '';
     const to = Number(d.to), peer = userById(to);
     if (peer && peer.banned) return push(conn, { type: 'error', error: DELETED });
-    if (!body || body.length > 4000 || !peer) return;
+    const fid = typeof d.file === 'string' ? d.file : '', f = fid ? db.files[fid] : null;
+    if (fid && (!f || f.owner !== me.id)) return push(conn, { type: 'error', error: 'Файл не найден. Загрузите его заново.' });
+    if ((!body && !f) || body.length > 4000 || !peer) return;
     const message = {
       id: db.next++, sender_id: me.id, recipient_id: to, body, created_at: now,
       read_at: to === me.id ? now : null, // «Избранное»: сообщение сразу прочитано
     };
+    if (f) message.file = { id: fid, name: f.name, size: f.size, type: f.type, kind: f.kind };
     db.messages.push(message); save();
     const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer), sender_role: roleOf(me), recipient_role: roleOf(peer), sender_av: me.avv || 0, recipient_av: peer.avv || 0 };
     sendToUser(me.id, { type: 'message', message: out });

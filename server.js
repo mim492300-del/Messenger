@@ -267,6 +267,11 @@ a.filecard { display: flex; gap: 10px; align-items: center; color: inherit; text
 #localVideo { position: absolute; right: 14px; top: calc(14px + env(safe-area-inset-top, 0px)); width: 104px; height: 148px; object-fit: cover; border-radius: 14px; z-index: 2; transform: scaleX(-1); background: #000; }
 #call.has-video .halo { display: none; }
 #callBar { position: fixed; left: 0; right: 0; top: 0; z-index: 31; border: 0; background: #2fa66a; color: #fff; font-weight: 700; padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 6px; }
+.callmsg { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 28px; min-width: 230px; text-align: left; white-space: normal; }
+.callmsg span { display: grid; gap: 2px; }
+.callmsg small { opacity: .85; }
+.callmsg b { color: #5be08a; }
+.callmsg b.miss { color: #ff6b6b; }
 </style>
 </head>
 <body>
@@ -887,6 +892,23 @@ $('#micBtn').onclick = async () => {
 
 // ---------- Звонки (WebRTC): голос идёт напрямую, сервер только соединяет ----------
 let call = null;
+// Как звонок называется для того, кто смотрит
+function callTitle(m, viewer) {
+  const s = m.call.status;
+  if (m.sender_id === viewer) return s === 'cancelled' ? 'Отменённый звонок' : 'Исходящий звонок';
+  return s === 'declined' ? 'Отменённый звонок' : s === 'done' ? 'Входящий звонок' : 'Пропущенный звонок';
+}
+function callMsg(m, mine) {
+  const missed = !mine && (m.call.status === 'cancelled' || m.call.status === 'noanswer');
+  const arrow = h('b', { className: missed ? 'miss' : '', textContent: mine ? '↗' : '↙' });
+  const sec = m.call.seconds;
+  const el = h('button', { type: 'button', className: 'msg callmsg' + (mine ? ' mine' : ''), title: 'Перезвонить' },
+    h('span', {}, h('strong', { textContent: callTitle(m, me.id) }),
+      h('small', {}, arrow, ' ' + fmtTime(m.created_at) + (sec ? ', ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : ''))),
+    ico('phone'));
+  el.onclick = () => { if (active && !active.banned) startCall(active); };
+  return el;
+}
 function callUI(status) {
   const c = call;
   if (!c) { $('#call').hidden = $('#callBar').hidden = true; return; }
@@ -922,12 +944,12 @@ function callFace(c) {
   api('/api/users/' + c.peer).then((u) => { if (call === c) setAva($('#callAva'), c.name, c.peer, u.av); }).catch(() => {});
 }
 const signal = (c, data) => wsSend({ type: 'call', to: c.peer, data: { ...data, id: c.id } });
-function endCall(tell, note) {
+function endCall(tell, note, auto) {
   const c = call;
   if (!c) return;
   call = null;
   clearTimeout(c.timer); clearInterval(c.clock);
-  if (tell) signal(c, { kind: 'end' });
+  if (tell) signal(c, { kind: 'end', auto: !!auto });
   if (c.pc) c.pc.close();
   if (c.stream) c.stream.getTracks().forEach((t) => t.stop());
   if (c.cam) c.cam.stop();
@@ -955,7 +977,7 @@ async function setupCall(c) {
   };
   c.pc.onconnectionstatechange = () => {
     if (call !== c) return;
-    if (c.pc.connectionState === 'failed') return endCall(true, 'Не удалось соединиться. Возможно, нужен TURN-сервер.');
+    if (c.pc.connectionState === 'failed') return endCall(true, 'Не удалось соединиться. Возможно, нужен TURN-сервер.', true);
     if (c.pc.connectionState === 'connected' && !c.clock) {
       clearTimeout(c.timer);
       if (c.cam) signal(c, { kind: 'video', on: true });
@@ -973,7 +995,7 @@ async function startCall(peer) {
   const c = call = { id: String(Math.random()).slice(2), peer: peer.id, name: peer.username, incoming: false, queue: [] };
   callFace(c);
   callUI('Запрос…');
-  c.timer = setTimeout(() => endCall(true, 'Не отвечает'), 45000);
+  c.timer = setTimeout(() => endCall(true, 'Не отвечает', true), 45000);
   try {
     if (!(await setupCall(c))) return;
     c.video = c.pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
@@ -987,7 +1009,7 @@ $('#callAccept').onclick = async () => {
   if (!c || !c.incoming) return;
   c.incoming = false; callUI('Соединяем…');
   clearTimeout(c.timer);
-  c.timer = setTimeout(() => endCall(true, 'Не удалось соединиться'), 30000);
+  c.timer = setTimeout(() => endCall(true, 'Не удалось соединиться', true), 30000);
   try {
     if (!(await setupCall(c))) return;
     await c.pc.setRemoteDescription({ type: 'offer', sdp: c.offer });
@@ -996,7 +1018,7 @@ $('#callAccept').onclick = async () => {
     if (tr) { tr.direction = 'sendrecv'; c.video = tr.sender; }
     await c.pc.setLocalDescription(await c.pc.createAnswer());
     signal(c, { kind: 'answer', sdp: c.pc.localDescription.sdp });
-  } catch (e) { if (call === c) endCall(true, 'Нет доступа к микрофону'); }
+  } catch (e) { if (call === c) endCall(true, 'Нет доступа к микрофону', true); }
 };
 $('#callEnd').onclick = () => endCall(true);
 $('#callMute').onclick = () => {
@@ -1180,7 +1202,7 @@ function addMsg(m) {
   const mine = m.sender_id === me.id;
   const box = $('#msgs');
   box.querySelector('.placeholder')?.remove();
-  const el = m.gift ? giftCard(m, mine) : h('div', { className: 'msg' + (mine ? ' mine' : '') + (m.read_at ? ' read' : '') },
+  const el = m.call ? callMsg(m, mine) : m.gift ? giftCard(m, mine) : h('div', { className: 'msg' + (mine ? ' mine' : '') + (m.read_at ? ' read' : '') },
     ...(m.file ? [fileNode(m.file)] : []),
     ...(m.body ? [document.createTextNode(m.body)] : []),
     h('span', { className: 'meta' }, fmtTime(m.created_at), h('span', { className: 'tick' })),
@@ -1330,10 +1352,10 @@ function handle(d) {
     const pid = incoming ? m.sender_id : m.recipient_id;
     let c = convs.find((x) => x.id === pid);
     if (!c) convs.push(c = { id: pid, username: incoming ? m.sender_name : m.recipient_name, admin: incoming ? m.sender_admin : m.recipient_admin, role: (incoming ? m.sender_role : m.recipient_role) || '', av: (incoming ? m.sender_av : m.recipient_av) || 0, unread: 0 });
-    Object.assign(c, { last_body: lastText(m), last_at: m.created_at, last_sender: m.sender_id });
+    Object.assign(c, { last_body: m.call ? '📞 ' + callTitle(m, me.id) : lastText(m), last_at: m.created_at, last_sender: m.call ? 0 : m.sender_id });
     const open = active && active.id === pid;
     if (m.gift || m.paid) api('/api/me').then(setMe).catch(() => {});
-    if (incoming && !open) c.unread++;
+    if (incoming && !open && !m.read_at) c.unread++;
     convs.sort((a, b) => b.last_at - a.last_at);
     if (!$('#search').value) renderList(convs);
     if (open) { addMsg(m); if (incoming) markRead(pid); }
@@ -1817,7 +1839,7 @@ function conversations(me) {
     const pid = m.sender_id === me.id ? m.recipient_id : m.sender_id;
     let c = map.get(pid);
     if (!c) { const u = userById(pid); c = { id: pid, username: u ? pub(u).username : '?', num: (u && !u.banned && u.num) || null, admin: !!u && !u.banned && isAdmin(u), role: roleOf(u), banned: !!(u && u.banned), av: (u && !u.banned && u.avv) || 0, unread: 0 }; map.set(pid, c); }
-    Object.assign(c, { last_body: lastText(m), last_at: m.created_at, last_sender: m.sender_id });
+    Object.assign(c, { last_body: m.call ? '📞 ' + callTitle(m, me.id) : lastText(m), last_at: m.created_at, last_sender: m.call ? 0 : m.sender_id });
     if (m.recipient_id === me.id && !m.read_at) c.unread++;
   }
   return [...map.values()].sort((a, b) => b.last_at - a.last_at);
@@ -2325,9 +2347,31 @@ server.on('upgrade', (req, socket) => {
   });
   socket.on('close', () => {
     mine.delete(conn);
-    if (!mine.size) { sockets.delete(user.id); broadcast({ type: 'presence', userId: user.id, online: false }); }
+    if (!mine.size) { sockets.delete(user.id); for (const [key, c] of calls) if (c.from === user.id || c.to === user.id) logCall(key, c.from === user.id ? 'cancelled' : 'noanswer'); broadcast({ type: 'presence', userId: user.id, online: false }); }
   });
 });
+
+const calls = new Map(); // идущие звонки
+// Как звонок называется для того, кто смотрит
+function callTitle(m, viewer) {
+  const s = m.call.status;
+  if (m.sender_id === viewer) return s === 'cancelled' ? 'Отменённый звонок' : 'Исходящий звонок';
+  return s === 'declined' ? 'Отменённый звонок' : s === 'done' ? 'Входящий звонок' : 'Пропущенный звонок';
+}
+function logCall(key, status) {
+  const c = calls.get(key);
+  if (!c) return;
+  calls.delete(key);
+  const a = userById(c.from), z = userById(c.to);
+  if (!a || !z) return;
+  const call = { status: c.answered ? 'done' : status, seconds: c.answered ? Math.round((Date.now() - c.answered) / 1000) : 0 };
+  const missed = call.status === 'cancelled' || call.status === 'noanswer';
+  const message = { id: db.next++, sender_id: a.id, recipient_id: z.id, body: '', call, created_at: c.at, read_at: missed ? null : Date.now() };
+  db.messages.push(message); save();
+  const out = { ...message, sender_name: a.username, recipient_name: z.username, sender_admin: isAdmin(a), recipient_admin: isAdmin(z), sender_role: roleOf(a), recipient_role: roleOf(z), sender_av: a.avv || 0, recipient_av: z.avv || 0 };
+  sendToUser(a.id, { type: 'message', message: out });
+  sendToUser(z.id, { type: 'message', message: out });
+}
 
 function onText(conn, text) {
   const me = conn.user;
@@ -2362,14 +2406,19 @@ function onText(conn, text) {
     const to = Number(d.to), peer = userById(to), x = d.data;
     if (!peer || peer.banned || to === me.id || me.banned || !x || !['offer', 'answer', 'ice', 'end', 'busy', 'video'].includes(x.kind)) return;
     const reply = (more) => push(conn, { type: 'call', from: to, data: { id: x.id, ...more } });
+    const key = [me.id, to].sort().join(':') + ':' + String(x.id).slice(0, 40);
     if (x.kind === 'offer') {
       const now = Date.now();
       conn.calls = (conn.calls || []).filter((t) => now - t < 60000);
       if (conn.calls.length >= 6) return reply({ kind: 'refused', reason: 'Слишком много звонков. Подождите минуту.' });
       conn.calls.push(now);
       if (peer.msgPrice && !isAdmin(me)) return reply({ kind: 'refused', reason: 'У собеседника платные сообщения, звонки закрыты' });
-      if (!sockets.has(to)) return reply({ kind: 'offline' });
+      calls.set(key, { from: me.id, to, at: now, answered: 0 });
+      if (!sockets.has(to)) { logCall(key, 'noanswer'); return reply({ kind: 'offline' }); }
     }
+    const rec = calls.get(key);
+    if (rec && x.kind === 'answer' && me.id === rec.to) rec.answered = Date.now();
+    if (rec && (x.kind === 'end' || x.kind === 'busy')) logCall(key, x.kind === 'busy' || x.auto ? 'noanswer' : me.id === rec.from ? 'cancelled' : 'declined');
     sendToUser(to, { type: 'call', from: me.id, name: me.username, data: x });
     // ответили или отклонили на одном устройстве: на остальных звонок гаснет
     if (x.kind === 'answer' || x.kind === 'end') sockets.get(me.id)?.forEach((c) => { if (c !== conn) push(c, { type: 'call', from: to, data: { id: x.id, kind: 'taken' } }); });

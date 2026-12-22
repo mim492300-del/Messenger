@@ -38,7 +38,7 @@ const WINTER = {
 };
 const WINTER_SVG = {};
 for (const [id, [name, price, art]] of Object.entries(WINTER)) {
-  MARKET[id] = { name, price, img: '/g/' + id + '.svg' };
+  MARKET[id] = { name, price, img: '/g/' + id + '.svg', hidden: id !== 'gingerbread' };
   WINTER_SVG['/g/' + id + '.svg'] = ['image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="90" y2="100"><stop stop-color="#d9c6ff"/><stop offset=".5" stop-color="#9a6ef0"/><stop offset="1" stop-color="#4b2a9e"/></linearGradient></defs>' + art + '</svg>'];
 }
 const FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json');
@@ -184,14 +184,10 @@ a.filecard { display: flex; gap: 10px; align-items: center; color: inherit; text
 .pill { background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.16); color: #fff; border-radius: 20px; padding: 4px 14px; font-size: .85rem; }
 .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
 .quick button { display: grid; justify-items: center; gap: 2px; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.18); color: #fff; border-radius: 16px; padding: 8px 2px; font-size: .75rem; }
-.showcase { width: 100%; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.07); border-radius: 20px; padding: 12px; display: grid; gap: 10px; text-align: left; }
-.showcase h3 { margin: 0; font-size: .75rem; letter-spacing: .05em; display: flex; justify-content: space-between; opacity: .8; font-weight: 600; }
-.badges { display: flex; gap: 8px; overflow-x: auto; }
-.badges div { flex: 0 0 76px; display: grid; justify-items: center; align-content: start; gap: 6px; font-size: .7rem; text-align: center; }
-.badges b { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, #b79cf0, #7d5fc0); }
 .info { padding: 14px 16px; display: grid; gap: 8px; color: var(--muted); }
 .info strong { color: var(--ink); font-size: 1.1rem; }
 .seg { display: flex; gap: 8px; padding: 0 14px 10px; }
+.seg button.danger { background: var(--buoy); color: #fff; }
 .seg button { flex: 1; background: var(--fog); border: 1px solid var(--line); border-radius: 20px; padding: 8px; font-weight: 600; font-size: .85rem; }
 .seg button[aria-pressed="true"] { background: #333649; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px; }
@@ -522,7 +518,7 @@ function openGifts(peer) {
   $('#giftTo').textContent = peer ? 'Подарок для ' + peer.username : 'Подарки';
   $('#giftBal').textContent = fmtStars(me.stars || 0);
   $('#giftErr').textContent = '';
-  $('#giftList').replaceChildren(...Object.entries(GIFTS).map(([id, g]) => giftTile(id, priceTag(g.price), () => previewGift(id))));
+  $('#giftList').replaceChildren(...Object.entries(GIFTS).filter(([, g]) => !g.hidden).map(([id, g]) => giftTile(id, priceTag(g.price), () => previewGift(id))));
   $('#giftSheet').hidden = false;
 }
 function previewGift(id) {
@@ -573,7 +569,7 @@ function openUpgrader() {
       return t;
     }));
     if (!(me.giftList || []).length) mine.replaceChildren(h('p', { className: 'sub', textContent: 'Сначала купите подарок.' }));
-    goals.replaceChildren(...Object.entries(GIFTS).filter(([, g]) => g.price > total()).map(([id, g]) => {
+    goals.replaceChildren(...Object.entries(GIFTS).filter(([, g]) => !g.hidden && g.price > total()).map(([id, g]) => {
       const t = giftTile(id, h('span', { className: 'sub', textContent: '💎 ' + g.price }), () => { if (spinning) return; target = id; paint(); });
       if (id === target) t.classList.add('sel');
       return t;
@@ -610,7 +606,6 @@ function profileNodes(u, own) {
   const big = h('span', { className: 'ava big' });
   setAva(big, u.username, u.id, u.av);
   const quick = (icon, label, fn) => { const b = h('button', { type: 'button' }, ico(icon), label); b.onclick = fn; return b; };
-  const badges = [['✦', 'Участник', true], ['◆', 'Коллекционер', list.length >= 3], ['✎', 'Автор', u.postCount > 0], ['🎁', 'Первый подарок', list.length > 0], ['№', 'Свой номер', !!u.num]].filter((b) => b[2]);
   const balance = own ? h('button', { type: 'button', className: 'pill', textContent: 'Баланс: 💎 ' + fmtStars(u.stars || 0) + ' ›' }) : h('span', { className: 'pill', textContent: '💎 ' + fmtStars(u.stars || 0) });
   if (own) balance.onclick = () => openGifts();
   const top = h('div', { className: 'profile-top' }, big,
@@ -619,9 +614,7 @@ function profileNodes(u, own) {
     h('div', { className: 'quick' }, ...(own
       ? [quick('gift', 'Подарки', () => openGifts()), quick('up', 'Апгрейдер', openUpgrader), quick('edit', 'Изменить', () => showTab('account')), quick('gear', 'Настройки', () => showTab('settings'))]
       : [quick('chat', 'Чат', () => { closeUser(); showTab('chats'); openChat({ id: u.id, username: u.username, admin: u.admin, role: u.role }); }),
-         quick('gift', 'Подарок', () => openGifts(u))])),
-    h('div', { className: 'showcase' }, h('h3', {}, 'ВИТРИНА ДОСТИЖЕНИЙ', h('span', { textContent: badges.length + '/5' })),
-      h('div', { className: 'badges' }, ...badges.map((b) => h('div', {}, h('b', { textContent: b[0] }), b[1])))));
+         quick('gift', 'Подарок', () => openGifts(u))])));
   const info = h('div', { className: 'info' },
     h('strong', { textContent: '@' + u.username.replace(/ /g, '_').toLowerCase() }),
     h('span', { textContent: 'С нами с ' + new Date(u.created || Date.now()).toLocaleDateString('ru', { day: 'numeric', month: 'long', year: 'numeric' }) }),
@@ -633,13 +626,32 @@ function profileNodes(u, own) {
     b.onclick = () => { profTab = id; [...seg.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); fill(); };
     return b;
   }));
+  // picked: null в обычном режиме, иначе набор отмеченных подарков
+  let picked = null;
+  function fillGifts() {
+    if (!list.length) return body.replaceChildren(h('p', { className: 'empty', textContent: 'Подарков пока нет' }));
+    const grid = h('div', { className: 'grid3' }, ...list.map((g) => {
+      const t = giftTile(g.item, h('span', { className: 'sub', textContent: '#' + g.n }), picked && (() => {
+        if (picked.has(g.n)) picked.delete(g.n); else picked.add(g.n);
+        fillGifts();
+      }));
+      if (picked) t.setAttribute('aria-pressed', String(picked.has(g.n)));
+      if (picked && picked.has(g.n)) t.classList.add('sel');
+      return t;
+    }));
+    if (!own) return body.replaceChildren(grid);
+    const btn = (text, cls, fn) => { const b = h('button', { type: 'button', className: cls, textContent: text }); b.onclick = fn; return b; };
+    if (!picked) return body.replaceChildren(h('div', { className: 'seg' }, btn('Убрать подарки', 'soft', () => { picked = new Set(); fillGifts(); })), grid);
+    const del = btn('Убрать выбранные (' + picked.size + ')', 'primary danger', async () => {
+      if (!confirm('Убрать подарки (' + picked.size + ') навсегда? Сапфиры за них не вернутся.')) return;
+      del.disabled = true;
+      try { setMe(await post('/api/profile/gifts/remove', { gifts: [...picked] })); toast('Подарки убраны'); } catch (e) { toast(e.message); del.disabled = false; }
+    });
+    del.disabled = !picked.size;
+    body.replaceChildren(h('div', { className: 'seg' }, btn('Отмена', 'soft', () => { picked = null; fillGifts(); }), del), grid);
+  }
   async function fill() {
-    if (profTab === 'gifts') {
-      body.replaceChildren(list.length
-        ? h('div', { className: 'grid3' }, ...list.map((g) => giftTile(g.item, h('span', { className: 'sub', textContent: '#' + g.n }))))
-        : h('p', { className: 'empty', textContent: 'Подарков пока нет' }));
-      return;
-    }
+    if (profTab === 'gifts') return fillGifts();
     try {
       const posts = (await api('/api/feed')).filter((p) => p.author.id === u.id);
       if (profTab === 'posts') body.replaceChildren(...(posts.length ? posts.map(postCard) : [h('p', { className: 'empty', textContent: 'Постов пока нет' })]));
@@ -648,7 +660,9 @@ function profileNodes(u, own) {
   fill();
   return [top, info, seg, body];
 }
-function renderMyProfile() { $('#myProfile').replaceChildren(...profileNodes(me, true)); }
+function renderMyProfile() {
+  if ($('#myProfile [aria-pressed="true"].tile, #myProfile .seg .danger')) { if ((me.giftList || []).length === $('#myProfile').querySelectorAll('.tile').length) return; }
+  $('#myProfile').replaceChildren(...profileNodes(me, true)); }
 let userReq = 0;
 function closeUser() { $('#userSheet').hidden = true; userReq++; }
 function profAva(el, id) { el.onclick = (e) => { e.stopPropagation(); openUser(id); }; return el; }
@@ -1773,7 +1787,7 @@ const server = http.createServer(async (req, res) => {
     if (m === 'GET' && p === '/api/market') return send(res, 200, Object.entries(MARKET).map(([id, x]) => ({ id, ...x })));
     if (m === 'POST' && p === '/api/market/buy') {
       const { item } = await readBody(req);
-      const x = typeof item === 'string' && Object.hasOwn(MARKET, item) ? MARKET[item] : null;
+      const x = typeof item === 'string' && Object.hasOwn(MARKET, item) && !MARKET[item].hidden ? MARKET[item] : null;
       if (!x) throw httpErr(404, 'Такого товара нет');
       if (me.stars < x.price) throw httpErr(402, 'Недостаточно звёзд');
       me.stars -= x.price; me.gifts.push({ item, at: Date.now(), n: db.next++ }); save();
@@ -1781,7 +1795,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (m === 'POST' && p === '/api/gift') {
       const { to, item } = await readBody(req);
-      const x = typeof item === 'string' && Object.hasOwn(MARKET, item) ? MARKET[item] : null;
+      const x = typeof item === 'string' && Object.hasOwn(MARKET, item) && !MARKET[item].hidden ? MARKET[item] : null;
       if (!x) throw httpErr(404, 'Такого подарка нет');
       const peer = userById(Number(to));
       if (!peer || peer.id === me.id) throw httpErr(400, 'Выберите другого человека');
@@ -1906,7 +1920,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (m === 'POST' && p === '/api/upgrade') {
       const { stake, target } = await readBody(req);
-      const goal = typeof target === 'string' && Object.hasOwn(MARKET, target) ? MARKET[target] : null;
+      const goal = typeof target === 'string' && Object.hasOwn(MARKET, target) && !MARKET[target].hidden ? MARKET[target] : null;
       const ids = new Set(Array.isArray(stake) ? stake : []);
       const used = me.gifts.filter((g) => ids.has(g.n));
       if (!goal || !used.length || used.length > 6 || used.length !== ids.size) throw httpErr(400, 'Выберите подарки и цель');
@@ -1919,6 +1933,13 @@ const server = http.createServer(async (req, res) => {
       if (won) me.gifts.push({ item: target, at: Date.now(), n: db.next++ });
       save();
       return send(res, 200, { won, roll, chance, user: self(me) });
+    }
+    if (m === 'POST' && p === '/api/profile/gifts/remove') {
+      const { gifts } = await readBody(req, 100000);
+      const ids = new Set(Array.isArray(gifts) ? gifts : []);
+      if (!ids.size) throw httpErr(400, 'Выберите подарки');
+      me.gifts = me.gifts.filter((g) => !ids.has(g.n)); save();
+      return send(res, 200, self(me));
     }
     if (m === 'POST' && p === '/api/profile/price') {
       const price = Math.trunc(Number((await readBody(req)).price));

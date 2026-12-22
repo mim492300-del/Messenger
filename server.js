@@ -18,6 +18,29 @@ const MARKET = {
   'blue-diamond': { name: 'Blue Diamond', price: 8900 },
   'yotapk': { name: 'YotaPK', price: 100000 },
 };
+for (const [id, x] of Object.entries(MARKET)) x.img = '/gift-' + (id === 'blue-gift' ? 'blue' : id) + '.jpg';
+
+// Зимняя коллекция: картинки нарисованы кодом (SVG), файлы не нужны
+const WINTER = {
+  candles: ['Зимние свечи', 300, '<g fill="url(#g)"><rect x="24" y="48" width="14" height="36" rx="4"/><rect x="43" y="34" width="14" height="50" rx="4"/><rect x="62" y="56" width="14" height="28" rx="4"/></g><g fill="#ffd36b"><path d="M31 30q8 10 0 15q-8-5 0-15M50 14q9 11 0 17q-9-6 0-17M69 38q8 10 0 15q-8-5 0-15"/></g>'],
+  snowman: ['Снеговик', 450, '<g fill="url(#g)"><circle cx="50" cy="68" r="22"/><circle cx="50" cy="35" r="15"/><path d="M35 23h30v-5h-6V6H41v12h-6z"/></g><path d="M44 33h.1M56 33h.1M50 62h.1M50 74h.1" stroke="#2a1850" stroke-width="5"/><path d="m50 38 14 3-14 2z" fill="#ffab4a"/>'],
+  bells: ['Колокольчики', 500, '<g fill="url(#g)"><path d="M14 68q10-4 8-28a14 14 0 0 1 28 0q-2 24 8 28z"/><path d="M46 76q10-4 8-28a14 14 0 0 1 28 0q-2 24 8 28z"/><circle cx="36" cy="75" r="6"/><circle cx="68" cy="83" r="6"/></g>'],
+  gingerbread: ['Пряник', 500, '<path d="M50 8a15 15 0 0 1 9 27l23 6q8 8-1 13l-18-2 11 27q-3 12-14 5L50 66 40 84q-11 7-14-5l11-27-18 2q-9-5-1-13l23-6a15 15 0 0 1 9-27z" fill="#c9824a" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><path d="M44 20h.1M56 20h.1M50 45h.1M50 56h.1" stroke="#fff" stroke-width="5"/>'],
+  wreath: ['Венок', 600, '<circle cx="50" cy="52" r="29" fill="none" stroke="url(#g)" stroke-width="18" stroke-dasharray="11 3"/><path d="m50 80-18 12 4-18M50 80l18 12-4-18" fill="#e45a78"/>'],
+  skate: ['Конёк', 1000, '<path d="M28 12h24l2 34 24 12q8 6 4 16H28z" fill="url(#g)"/><path d="M36 74v10m34-10v10M22 84h62q8-2 6-10" stroke="#e8e4ff" stroke-width="5" fill="none"/><path d="M42 24h12M42 34h12M43 44h12" stroke="#fff" stroke-width="3"/>'],
+  star: ['Ледяная звезда', 1000, '<path d="M50 4 58 36l30-6-22 20 22 20-30-6-8 32-8-32-30 6 22-20-22-20 30 6z" fill="url(#g)" stroke="#e8e0ff" stroke-width="2"/>'],
+  candy: ['Конфета', 1000, '<g transform="rotate(-28 50 50)" fill="url(#g)"><ellipse cx="50" cy="50" rx="24" ry="17"/><path d="M26 50 6 32v36zM74 50l20-18v36z"/></g><path d="M40 40q14 8 10 24M56 36q12 10 8 22" stroke="#fff" stroke-width="4" fill="none"/>'],
+  deer: ['Олень', 1000, '<g stroke="url(#g)" stroke-width="6" fill="none" stroke-linecap="round"><path d="M38 34Q18 30 20 8M24 24 10 18M62 34q20-4 18-26M76 24l14-6"/></g><path d="M34 38q16-12 32 0l-8 38q-8 14-16 0z" fill="url(#g)"/><circle cx="50" cy="80" r="6" fill="#ff5d6c"/><path d="M43 52h.1M57 52h.1" stroke="#2a1850" stroke-width="6" stroke-linecap="round"/>'],
+  crown: ['Зимняя корона', 1200, '<path d="m12 32 20 18 18-32 18 32 20-18-9 46H21z" fill="url(#g)"/><rect x="21" y="78" width="58" height="10" rx="4" fill="#d9ccff"/><g fill="#fff"><circle cx="12" cy="30" r="5"/><circle cx="50" cy="16" r="5"/><circle cx="88" cy="30" r="5"/></g>'],
+  cone: ['Хрустальная шишка', 2500, '<g fill="url(#g)" stroke="#e0d4ff" stroke-width="1.5"><path d="M50 14c34 16 34 46 0 78-34-32-34-62 0-78z"/><path d="M28 36q11 14 22 0q11 14 22 0M24 52q13 15 26 0q13 15 26 0M31 68q9 13 19 0q10 13 19 0" fill="none"/></g><path d="M50 14V4M50 14 34 8M50 14l16-6" stroke="#69c7a0" stroke-width="4"/>'],
+  moon: ['Зимний месяц', 4500, '<path d="M62 8a44 44 0 1 0 28 70A36 36 0 0 1 62 8z" fill="url(#g)"/><g fill="#fff"><path d="m72 30 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="86" cy="58" r="3"/></g>'],
+  snowflake: ['Хрустальная снежинка', 5000, '<g stroke="url(#g)" stroke-width="7" stroke-linecap="round" fill="none"><path d="M50 8v84M14 29l72 42M86 29 14 71M39 13l11 11 11-11M39 87l11-11 11 11M12 45l15-4-4-15M88 55l-15 4 4 15M12 55l15 4-4 15M88 45l-15-4 4-15"/></g>'],
+};
+const WINTER_SVG = {};
+for (const [id, [name, price, art]] of Object.entries(WINTER)) {
+  MARKET[id] = { name, price, img: '/g/' + id + '.svg' };
+  WINTER_SVG['/g/' + id + '.svg'] = ['image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="90" y2="100"><stop stop-color="#d9c6ff"/><stop offset=".5" stop-color="#9a6ef0"/><stop offset="1" stop-color="#4b2a9e"/></linearGradient></defs>' + art + '</svg>'];
+}
 const FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 
 const PAGE = String.raw`<!doctype html>
@@ -25,174 +48,209 @@ const PAGE = String.raw`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d6f7a">
+<meta name="theme-color" content="#4a3a78">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Мессенджер</title>
 <style>
 :root {
-  --fog: #edf1f4; --paper: #ffffff; --ink: #16222e; --muted: #6b7a88; --line: #d8e0e6;
-  --sea: #1d6f7a; --sea-ink: #ffffff; --buoy: #e4572e; --online: #2f9e5f;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #07070c; --fog: #151a2b; --paper: #171a27; --ink: #f2f3fa; --muted: #9297ad; --line: rgba(255,255,255,.09);
+  --sea: #8b6fd6; --sea-ink: #fff; --buoy: #e4572e; --online: #37c871; --blue: #229cf0; --violet: #a98cf5;
+  --head: linear-gradient(180deg, #6a4a93 0%, #343a74 45%, rgba(7,7,12,0) 100%);
+  color-scheme: dark;
+  font-family: Onest, Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+:root[data-theme="light"] { color-scheme: light; --bg: #f3f2fa; --fog: #e8e7f3; --paper: #fff; --ink: #191b2a; --muted: #6c7088; --line: rgba(20,20,60,.1); --head: linear-gradient(180deg, #d8c8f5, #cdd6fb 45%, rgba(243,242,250,0)); }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { background: var(--fog); color: var(--ink); font-size: 16px; line-height: 1.4; }
-button, input, textarea { font: inherit; color: inherit; }
+body { background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.35; }
+button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 [hidden] { display: none !important; }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+input:not([type="file"]), textarea, select { background: var(--fog); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; width: 100%; min-width: 0; }
+#snow { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+#snow i { position: absolute; top: -8px; border-radius: 50%; background: #fff; animation: fall linear infinite; }
+@keyframes fall { to { transform: translate(30px, 105vh); } }
 
-/* Вход */
-#auth { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--paper); }
+#auth { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--head); }
 .auth-card { width: min(100%, 340px); text-align: center; display: grid; gap: 16px; }
 .auth-card form { display: grid; gap: 14px; }
-.auth-card h1 { margin: 0; font-size: 1.6rem; }
-.logo { width: 112px; height: 112px; border-radius: 50%; background: var(--sea); display: grid; place-items: center; margin: 0 auto; }
-.logo svg { width: 56px; height: 56px; fill: #fff; }
-.sub { margin: 0; color: var(--muted); }
-.field { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); text-align: left; }
-.field input, .primary { background: var(--sea); color: var(--sea-ink); border: 0; border-radius: 10px; padding: 12px 16px; font-weight: 600; }
-.link { background: none; border: 0; color: var(--sea); padding: 4px; text-align: left; }
-.auth-card .link { text-align: center; }
-.link:disabled { color: var(--muted); cursor: default; }
-.hint { margin: 0; color: var(--muted); font-size: .85rem; }
-.error { color: var(--buoy); margin: 0; min-height: 1.2em; font-size: .9rem; }
+.auth-card h1 { margin: 0; }
+.logo { width: 104px; height: 104px; border-radius: 30px; background: linear-gradient(135deg, #a98cf5, #229cf0); display: grid; place-items: center; margin: 0 auto; }
+.logo svg { width: 54px; height: 54px; fill: #fff; }
+.sub { margin: 0; color: var(--muted); font-size: .9rem; }
+.field { display: grid; gap: 6px; font-size: .9rem; color: var(--muted); text-align: left; }
+.field input, .field select { color: var(--ink); }
+.primary { background: var(--blue); color: #fff; border: 0; border-radius: 16px; padding: 13px 16px; font-weight: 700; }
+.primary.danger { background: var(--buoy); }
+.primary.violet { background: linear-gradient(90deg, #7b63c8, #a277cf); }
+.primary:disabled { opacity: .45; cursor: default; }
+.soft { background: var(--fog); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; font-weight: 600; }
+.soft.danger { color: #ff6b6b; }
+.link { background: none; border: 0; color: var(--violet); padding: 4px; }
+.error { color: #ff7a59; margin: 0; min-height: 1.2em; font-size: .9rem; }
 
-/* Приложение */
-#app { height: 100dvh; display: grid; grid-template-columns: 340px 1fr; padding-top: env(safe-area-inset-top, 0px); }
-#side { position: relative; background: var(--paper); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
-.side-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; gap: 8px; }
-.side-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#search { margin: 4px 16px 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--fog); }
-#list, #contacts { list-style: none; margin: 0; padding: 0; }
+#app { height: 100dvh; display: grid; grid-template-columns: 400px 1fr; }
+#side { position: relative; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--head) top / 100% 260px no-repeat, var(--bg); }
+.side-head { display: flex; align-items: center; gap: 6px; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 8px; min-height: 64px; }
+.side-head strong { flex: 1; font-size: 1.75rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-head.sub-page strong { font-size: 1.15rem; }
+.icbtn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: none; display: grid; place-items: center; flex: none; }
+.chips { display: flex; gap: 22px; padding: 0 16px 8px; overflow-x: auto; flex: none; scrollbar-width: none; }
+.chips button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 6px 0; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.chips button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--violet); }
 .panel { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-#list button, #contacts button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; }
-#list button:hover, #list button.on, #contacts button:hover { background: var(--fog); }
+.panel > * { flex: none; }
+#search, #chSearch, #conSearch { margin: 4px 16px 8px; width: auto; }
+#list, #contacts, #chlist { list-style: none; margin: 0; padding: 0; }
+#list button, #contacts button, #chlist button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; text-align: left; background: none; border: 0; padding: 9px 16px; }
+#list button:hover, #list button.on, #contacts button:hover, #chlist button:hover { background: rgba(255,255,255,.05); }
 .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.adm { color: #e0281e; font-weight: 800; font-size: .72em; letter-spacing: .05em; margin-left: 6px; cursor: pointer; }
-.rtitle { color: #e0281e; font-weight: 800; letter-spacing: .05em; font-size: 1.1rem; }
-.rtext { margin: 0; line-height: 1.5; }
-.role { color: #1d6f7a; background: #e3f1f3; border-radius: 6px; padding: 1px 6px; font-weight: 700; font-size: .72em; margin-left: 6px; white-space: nowrap; }
-.when { color: var(--muted); font-size: .8rem; }
-.preview { color: var(--muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.badge { background: var(--buoy); color: #fff; border-radius: 10px; min-width: 20px; padding: 0 6px; font-size: .78rem; text-align: center; align-self: center; }
-.empty { color: var(--muted); padding: 20px 16px; }
+.adm { color: #ddd; border: 1px solid #888; border-radius: 6px; padding: 0 6px; font-weight: 700; font-size: .68rem; margin-left: 6px; cursor: pointer; }
+.role { color: #7fe3c8; background: rgba(60,200,170,.15); border-radius: 6px; padding: 1px 6px; font-weight: 700; font-size: .72em; margin-left: 6px; white-space: nowrap; }
+.when { color: var(--muted); font-size: .78rem; }
+.preview { color: var(--muted); font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge { background: var(--violet); color: #fff; border-radius: 10px; min-width: 20px; padding: 0 6px; font-size: .78rem; text-align: center; }
+.empty, .placeholder { color: var(--muted); padding: 20px 24px; text-align: center; }
+.placeholder { margin: auto; }
 
-#chat { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.chat-head { background: var(--paper); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+.ava { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #ffab8f, #f0705f); color: #fff; display: grid; place-items: center; font-size: .8rem; font-weight: 700; flex: none; }
+.ava.row { width: 50px; height: 50px; font-size: 1.3rem; cursor: pointer; }
+.ava.big { width: 104px; height: 104px; font-size: 2.6rem; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px #7fd0c8; }
+.ava.img { background-size: cover; background-position: center; }
+.ava.ghost { background: var(--fog); }
+.ava.saved { background: linear-gradient(#b3c2ff, #8f9ff0); color: #1b1d33; }
+#list .ava.row, #contacts .ava.row, #chlist .ava.row { grid-row: span 2; }
+#contacts .preview { grid-column: 2; }
+#chlist .preview { grid-column: 2 / 4; }
+
+#tabs { position: absolute; left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; padding: 5px; border-radius: 34px; background: rgba(45,45,62,.72); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(16px); z-index: 4; }
+#tabs button { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 2px; background: none; border: 0; border-radius: 28px; padding: 7px 2px 5px; font-size: .72rem; font-weight: 600; color: #e9e9f2; }
+#tabs button[aria-current="page"] { background: rgba(169,140,245,.22); color: var(--violet); }
+
+#chat { display: flex; flex-direction: column; min-height: 0; min-width: 0; position: relative; background: radial-gradient(circle at 25% 15%, rgba(120,110,200,.13), transparent 45%), radial-gradient(circle at 80% 70%, rgba(60,120,190,.11), transparent 45%), var(--bg); }
+.chat-head { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 8px; }
 .chat-head .back { display: none; }
-.who { display: grid; }
-#status { font-size: .8rem; color: var(--muted); }
+.who { flex: 1; min-width: 0; justify-self: center; display: grid; text-align: center; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 5px 16px; cursor: pointer; }
+#status { font-size: .78rem; color: var(--muted); }
 #status.on { color: var(--online); }
-#banner { background: var(--buoy); color: #fff; text-align: center; padding: 6px; font-size: .9rem; }
-#msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
-.placeholder { margin: auto; color: var(--muted); text-align: center; padding: 20px; }
-.msg { max-width: min(75%, 520px); padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: var(--paper); border: 1px solid var(--line); align-self: flex-start; overflow-wrap: anywhere; white-space: pre-wrap; }
-.msg.mine { align-self: flex-end; background: var(--sea); color: var(--sea-ink); border-color: var(--sea); border-radius: 14px 14px 4px 14px; }
-.meta { display: block; font-size: .72rem; opacity: .7; text-align: right; white-space: normal; }
+#banner { position: fixed; top: 0; left: 0; right: 0; z-index: 20; background: var(--buoy); color: #fff; text-align: center; padding: 6px; }
+#msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.msg { max-width: min(80%, 520px); padding: 8px 13px; border-radius: 18px 18px 18px 5px; background: var(--paper); border: 1px solid var(--line); align-self: flex-start; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.mine { align-self: flex-end; background: linear-gradient(135deg, #6d55b8, #54489a); color: #fff; border-radius: 18px 18px 5px 18px; }
+.meta { display: block; font-size: .7rem; opacity: .65; text-align: right; white-space: normal; }
 .mine .tick::before { content: " ✓"; }
 .mine.read .tick::before { content: " ✓✓"; }
-#composer { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid var(--line); align-items: flex-end; }
-#composer { position: relative; }
-#attachMenu { position: absolute; right: 12px; bottom: calc(100% + 6px); z-index: 5; display: grid; min-width: 210px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); overflow: hidden; }
-#attachMenu button { background: none; border: 0; padding: 13px 14px; text-align: left; font: inherit; color: inherit; }
-#attachMenu button + button { border-top: 1px solid var(--line); }
-#upBar { padding: 6px 14px; font-size: .85rem; color: var(--muted); background: var(--fog); border-top: 1px solid var(--line); }
-.att { display: block; max-width: 100%; max-height: 320px; border-radius: 10px; margin-bottom: 4px; background: #0001; }
+#msgs.saved .tick { display: none; }
+#composer { position: relative; display: flex; gap: 8px; align-items: flex-end; padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+#composer .icbtn { background: var(--paper); border: 1px solid var(--line); width: 46px; height: 46px; }
+#text { flex: 1; resize: none; max-height: 140px; border-radius: 23px; }
+#micBtn.rec { background: var(--buoy); }
+#attachMenu { position: absolute; left: 10px; bottom: calc(100% + 4px); z-index: 5; display: grid; min-width: 210px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+#attachMenu button { background: none; border: 0; padding: 13px 16px; text-align: left; }
+#upBar { padding: 6px 14px; font-size: .85rem; color: var(--muted); }
+.att { display: block; max-width: 100%; max-height: 320px; border-radius: 12px; margin-bottom: 4px; }
 video.att { width: min(280px, 100%); }
-a.filecard { display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; min-width: 180px; padding: 2px 0 4px; }
-.filecard .fic { font-size: 1.8rem; line-height: 1; }
+audio.att { width: min(260px, 60vw); }
+a.filecard { display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; min-width: 180px; }
+.filecard .fic { font-size: 1.8rem; }
 .filecard .fnm { display: grid; min-width: 0; }
 .filecard b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
-.filecard small { opacity: .7; }
-#text { flex: 1; resize: none; max-height: 140px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--fog); }
+.gift-msg { align-self: center; flex: none; width: min(260px, 85%); display: grid; justify-items: center; gap: 6px; text-align: center; padding: 14px; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); margin: 6px 0; }
+.gift-msg img { width: 130px; height: 130px; object-fit: contain; border-radius: 14px; }
+.gift-msg .meta { text-align: center; }
 
-#tabs { position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 2px; padding: 6px; background: #222c3a; border-radius: 34px; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
-#tabs button { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 2px; background: none; border: 0; border-radius: 28px; padding: 8px 2px 6px; color: #fff; font-size: .74rem; font-weight: 600; }
-#tabs button[aria-current="page"] { background: rgba(90,169,255,.2); color: #5aa9ff; }
-#tabs svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ava { width: 26px; height: 26px; border-radius: 50%; background: var(--sea); color: #fff; display: grid; place-items: center; font-size: .8rem; font-weight: 700; }
-.ava.ghost { background: var(--line); }
-.primary.danger { background: var(--buoy); }
-.ava.big { width: 96px; height: 96px; font-size: 2.4rem; }
-.ava.img { background-size: cover; background-position: center; background-repeat: no-repeat; }
-#bigAva { cursor: pointer; }
-.editbox { display: grid; justify-items: center; gap: 10px; width: 100%; }
+.post { margin: 8px 10px; padding: 10px; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); display: grid; gap: 10px; }
+.post-head { display: flex; gap: 10px; align-items: center; background: linear-gradient(100deg, #10493f, #123b38); color: #fff; border-radius: 16px; padding: 10px 12px; }
+.post-head .ava { width: 40px; height: 40px; font-size: 1rem; cursor: pointer; }
+.post-head small { display: block; color: #a9c9c1; }
+.post-head .icbtn { margin-left: auto; width: 32px; height: 32px; }
+.post-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.post img.att { width: 100%; }
+.acts { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; }
+.acts button { display: flex; gap: 5px; align-items: center; background: var(--fog); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; font-size: .85rem; }
+.acts button.on { color: #ff6b81; }
+.acts svg.i { width: 18px; height: 18px; }
+.acts span { margin-left: auto; color: var(--muted); font-size: .85rem; display: flex; gap: 4px; align-items: center; }
+.cmt { display: flex; gap: 10px; text-align: left; }
+.cmt p { margin: 0; overflow-wrap: anywhere; }
+
+.profile-top { display: grid; justify-items: center; gap: 10px; padding: calc(20px + env(safe-area-inset-top, 0px)) 14px 16px; background: linear-gradient(170deg, #7453a3, #3a4f95 60%, #24305f); color: #fff; text-align: center; position: relative; flex: none; }
+.profile-top .corner { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,.12); }
+.profile-top .uname { font-size: 1.35rem; font-weight: 800; }
+.pill { background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.16); color: #fff; border-radius: 20px; padding: 4px 14px; font-size: .85rem; }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+.quick button { display: grid; justify-items: center; gap: 2px; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.18); color: #fff; border-radius: 16px; padding: 8px 2px; font-size: .75rem; }
+.showcase { width: 100%; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.07); border-radius: 20px; padding: 12px; display: grid; gap: 10px; text-align: left; }
+.showcase h3 { margin: 0; font-size: .75rem; letter-spacing: .05em; display: flex; justify-content: space-between; opacity: .8; font-weight: 600; }
+.badges { display: flex; gap: 8px; overflow-x: auto; }
+.badges div { flex: 0 0 76px; display: grid; justify-items: center; align-content: start; gap: 6px; font-size: .7rem; text-align: center; }
+.badges b { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, #b79cf0, #7d5fc0); }
+.info { padding: 14px 16px; display: grid; gap: 8px; color: var(--muted); }
+.info strong { color: var(--ink); font-size: 1.1rem; }
+.seg { display: flex; gap: 8px; padding: 0 14px 10px; }
+.seg button { flex: 1; background: var(--fog); border: 1px solid var(--line); border-radius: 20px; padding: 8px; font-weight: 600; font-size: .85rem; }
+.seg button[aria-pressed="true"] { background: #333649; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px; }
+.tile { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 10px 6px; border-radius: 18px; background: var(--fog); border: 1px solid var(--line); text-align: center; font-size: .78rem; }
+.tile img { width: 100%; max-width: 84px; aspect-ratio: 1; object-fit: contain; border-radius: 10px; }
+.tile.sel { border-color: var(--violet); background: rgba(169,140,245,.2); }
+.tile .price { color: #ffcf6b; font-weight: 700; background: rgba(255,190,70,.13); border-radius: 12px; padding: 2px 10px; }
+
+.group { list-style: none; margin: 0 0 14px; padding: 0 14px; }
+.group h3 { font-size: .75rem; color: var(--muted); text-transform: uppercase; margin: 6px 4px; font-weight: 600; }
+.item { width: 100%; display: flex; align-items: center; gap: 14px; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 4px; text-align: left; }
+.item .sq { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; flex: none; }
+.item .sq svg.i { width: 19px; height: 19px; }
+.item span:nth-child(2) { flex: 1; }
+.item em { font-style: normal; color: var(--muted); font-size: .92rem; }
+.switch { width: 46px; height: 28px; border-radius: 14px; background: #4a4d60; position: relative; flex: none; }
+.switch::after { content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: left .15s; }
+[aria-checked="true"] .switch { background: var(--online); }
+[aria-checked="true"] .switch::after { left: 21px; }
+
+.form { padding: 8px 16px; display: grid; gap: 12px; justify-items: stretch; text-align: center; }
+.form .ava.big { justify-self: center; }
+.editbox, .nameform { display: grid; gap: 10px; justify-items: center; }
 .editbtns { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
-.nameform { display: grid; gap: 8px; width: 100%; max-width: 320px; }
-.nameform input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--fog); text-align: center; }
-.nameform .btns { display: flex; gap: 8px; align-items: center; justify-content: center; }
-.ava.row { width: 46px; height: 46px; font-size: 1.15rem; }
-#list .ava.row, #contacts .ava.row { grid-row: span 2; }
-#contacts .preview { grid-column: 2; }
-.lotto { display: grid; gap: 12px; justify-items: center; width: 100%; max-width: 320px; }
-.lotto .sub { margin: 0; color: var(--muted); font-size: .9rem; }
-#reels { display: flex; gap: 6px; padding: 10px; background: #222c3a; border-radius: 16px; border: 2px solid transparent; }
-#reels.won { border-color: #f2c14e; box-shadow: 0 0 18px rgba(242,193,78,.45); }
-.reel { width: 34px; height: 52px; display: grid; place-items: center; background: #0f171f; color: #fff; border-radius: 8px; font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; transition: transform .2s; }
-#reels.won .reel { color: #f2c14e; }
-.reel.stop { transform: scale(1.18); }
-.primary:disabled { opacity: .6; cursor: default; }
-.ava.saved { background: linear-gradient(#8ec5f7, #5aa4e6); }
-.ava.saved svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linejoin: round; }
-#msgs.saved .tick { display: none; }
-.prof { display: grid; justify-items: center; gap: 10px; padding: 32px 16px; text-align: center; }
-.prof strong { font-size: 1.2rem; }
-.set { padding: 8px 16px; display: grid; gap: 12px; }
-.set select { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--fog); color: var(--ink); font-size: 1rem; }
-.menu { width: 100%; max-width: 320px; display: grid; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-.menu button { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; font-size: 1rem; }
-.menu button:last-child { border-bottom: 0; }
-.menu em { margin-left: auto; font-style: normal; color: var(--muted); }
-.market { padding: 8px 16px; display: grid; gap: 12px; justify-items: start; }
-.bal { margin: 0; font-size: 1.05rem; }
-.gift { width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; gap: 8px; justify-items: center; text-align: center; }
-.gift img { width: 100%; max-width: 260px; height: auto; border-radius: 12px; background: #000; display: block; }
-.price { font-weight: 700; font-size: 1.15rem; }
-.gift .primary { width: 100%; }
-.gift .sub { margin: 0; color: var(--muted); font-size: .9rem; min-height: 1.2em; }
-.mygifts { width: 100%; max-width: 320px; display: grid; gap: 8px; text-align: left; }
-.mg-title { margin: 0; font-weight: 600; }
-.mg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
-.mg-item { display: grid; justify-items: center; gap: 4px; font-size: .78rem; text-align: center; color: var(--muted); }
-.mg-item img { width: 100%; max-width: 88px; height: auto; aspect-ratio: 1; border-radius: 12px; background: #000; object-fit: cover; }
-.gbtn { background: none; border: 0; font-size: 1.6rem; line-height: 1; padding: 6px 4px; align-self: center; }
-.gift-msg { align-self: center; display: grid; justify-items: center; gap: 4px; text-align: center; padding: 12px 16px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); max-width: 240px; margin: 6px 0; }
-.gift-msg img { width: 120px; height: 120px; border-radius: 12px; background: #000; object-fit: cover; display: block; }
-.gift-msg .sub { margin: 0; font-size: .85rem; }
-.gift-msg .meta { text-align: center; color: var(--muted); }
-#giftSheet, #userSheet, #chSheet, #roleSheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
-.sheet { width: min(100%, 480px); max-height: 85dvh; overflow-y: auto; background: var(--paper); border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
-.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sheet-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sheet-grid { display: grid; gap: 12px; }
-.uprof { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 8px 0 4px; }
-.uprof .mygifts { max-width: none; }
-.uprof .uname { font-size: 1.25rem; }
-.who[role="button"], .ava.row { cursor: pointer; }
-#chlist { list-style: none; margin: 0; padding: 0; }
-#chlist button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; }
-#chlist button:hover { background: var(--fog); }
-#chlist .ava.row { grid-row: span 2; }
-#chlist .preview { grid-column: 2 / 4; }
+.nameform .btns { display: flex; gap: 8px; }
+#reels { display: flex; justify-content: center; gap: 6px; }
+.reel { width: 34px; height: 52px; display: grid; place-items: center; background: var(--fog); border-radius: 10px; font-size: 1.6rem; font-weight: 700; }
+#reels.won .reel { color: #ffcf6b; }
 .chform { display: grid; gap: 10px; padding: 8px 16px 12px; }
-.chform input, .chform textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--fog); }
-#chJoin { margin-left: auto; }
-@media (max-width: 720px) {
-  #app { grid-template-columns: 1fr; }
+
+#userSheet, #chSheet, #roleSheet, #giftSheet, #sheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; }
+#sheet { z-index: 12; }
+.sheet { width: min(100%, 480px); max-height: 90dvh; overflow-y: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 26px 26px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; }
+.sheet > * { flex: none; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 1.1rem; }
+.sheet .grid3 { padding: 0; }
+#userBody { margin: 0 -16px; }
+.uprof { display: flex; flex-direction: column; text-align: center; gap: 10px; }
+#chSheetBody { align-items: center; }
+.rtitle { color: var(--violet); font-weight: 800; }
+.upg { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: 10px; text-align: center; font-size: .8rem; color: var(--muted); }
+.slot { width: 76px; height: 76px; border-radius: 16px; background: var(--fog); display: grid; place-items: center; }
+.slot img { width: 68px; height: 68px; object-fit: contain; }
+.wheel { width: 140px; height: 140px; position: relative; display: grid; place-items: center; }
+.ring { position: absolute; inset: 0; border-radius: 50%; -webkit-mask: radial-gradient(closest-side, #0000 83%, #000 85%); mask: radial-gradient(closest-side, #0000 83%, #000 85%); }
+.arrow { position: absolute; inset: 0; transition: transform 4s cubic-bezier(.12,.7,.1,1); }
+.arrow::before { content: ""; position: absolute; top: -3px; left: calc(50% - 7px); border: 7px solid transparent; border-top: 12px solid #fff; }
+.wheel b { font-size: 1.5rem; color: var(--ink); display: block; }
+.scroll { max-height: 34dvh; overflow-y: auto; }
+#toast { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 25; background: #2b3550; color: #fff; border-radius: 22px; padding: 10px 20px; max-width: 90vw; }
+
+@media (max-width: 760px) {
+  #app { grid-template-columns: minmax(0, 1fr); }
   #chat { display: none; }
   #app.chat-open #side { display: none; }
   #app.chat-open #chat { display: flex; }
-  .chat-head .back { display: inline-block; }
-  .msg { max-width: 85%; }
+  .chat-head .back { display: grid; }
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { color-scheme: dark; --fog: #0f171f; --paper: #17222d; --ink: #e8eef3; --muted: #8fa0ae; --line: #2a3945; --sea: #2a8f9c; }
-}
-:root[data-theme="dark"] { color-scheme: dark; --fog: #0f171f; --paper: #17222d; --ink: #e8eef3; --muted: #8fa0ae; --line: #2a3945; --sea: #2a8f9c; }
-#banner { position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
+@media (prefers-reduced-motion: reduce) { #snow { display: none; } .arrow { transition: none; } }
 </style>
 </head>
 <body>
@@ -203,12 +261,8 @@ a.filecard { display: flex; gap: 10px; align-items: center; color: inherit; text
     <form id="authForm">
       <h1 id="authTitle">Вход</h1>
       <p class="sub">Номер телефона не нужен: достаточно имени и пароля.</p>
-      <label class="field">Имя
-        <input id="name" autocomplete="username" minlength="2" maxlength="30" required>
-      </label>
-      <label class="field">Пароль
-        <input id="password" type="password" autocomplete="current-password" minlength="6" maxlength="72" required>
-      </label>
+      <label class="field">Имя<input id="name" autocomplete="username" minlength="2" maxlength="30" required></label>
+      <label class="field">Пароль<input id="password" type="password" autocomplete="current-password" minlength="6" maxlength="72" required></label>
       <p class="error" id="authError" role="alert"></p>
       <button class="primary" id="authSubmit">Войти</button>
       <button type="button" class="link" id="authSwitch">Создать аккаунт</button>
@@ -216,123 +270,119 @@ a.filecard { display: flex; gap: 10px; align-items: center; color: inherit; text
   </section>
 </main>
 
+<div id="snow" aria-hidden="true"></div>
+<div id="toast" role="status" hidden></div>
 <div id="banner" hidden>Нет соединения. Подключаемся заново…</div>
 <div id="app" hidden>
   <aside id="side">
-    <div class="side-head"><strong id="tabTitle">Чаты</strong></div>
+    <div class="side-head" id="sideHead">
+      <button type="button" class="icbtn" id="headBack" aria-label="Назад" data-ic="back" hidden></button>
+      <strong id="tabTitle">Чаты</strong>
+      <button type="button" class="icbtn" id="hSearch" aria-label="Поиск" data-ic="search"></button>
+      <button type="button" class="icbtn" id="hNew" aria-label="Новый чат" data-ic="edit"></button>
+      <button type="button" class="icbtn" id="hPost" aria-label="Новый пост" data-ic="plus"></button>
+    </div>
+    <div class="chips" id="chatChips">
+      <button type="button" data-f="all" aria-pressed="true">Все</button>
+      <button type="button" data-f="unread" aria-pressed="false">Непрочитанные</button>
+      <button type="button" data-f="personal" aria-pressed="false">Личные</button>
+      <button type="button" data-f="channels" aria-pressed="false">Каналы</button>
+    </div>
+    <div class="chips" id="feedChips" hidden>
+      <button type="button" data-f="all" aria-pressed="true">Для вас</button>
+      <button type="button" data-f="fav" aria-pressed="false">Избранные</button>
+      <button type="button" data-f="mine" aria-pressed="false">Мои</button>
+      <button type="button" data-f="channels" aria-pressed="false">Сообщества</button>
+    </div>
     <div class="panel" id="p-chats">
-      <input id="search" type="search" placeholder="Поиск по имени или номеру" aria-label="Поиск пользователей">
+      <input id="search" type="search" placeholder="Поиск по имени или номеру" aria-label="Поиск пользователей" hidden>
       <ul id="list"></ul>
     </div>
-    <div class="panel" id="p-contacts" hidden><ul id="contacts"></ul></div>
-    <div class="panel" id="p-settings" hidden>
-      <div class="set">
-        <label class="field">Тема
-          <select id="theme"><option value="auto">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select>
-        </label>
-        <div id="adminBox" hidden>
-          <p class="mg-title">Админка</p>
-          <label class="field">Ник (выберите из списка или впишите точно, как в мессенджере)<input id="admName" autocomplete="off" list="admUsers"></label>
-          <datalist id="admUsers"></datalist>
-          <label class="field">Новый пароль<input id="admPass" autocomplete="off"></label>
-          <button type="button" class="primary" id="admReset">Сбросить пароль</button>
-          <label class="field">Звёзды (можно с минусом)<input id="admStars" type="number" inputmode="numeric"></label>
-          <button type="button" class="primary" id="admGive">Изменить звёзды</button>
-          <button type="button" class="primary danger" id="admBan">Забанить</button>
-          <button type="button" class="primary" id="admUnban">Разбанить</button>
-          <div id="ownerBox" hidden style="display:grid;gap:12px">
-            <p class="mg-title">Права админа</p>
-            <button type="button" class="primary" id="admGrant">Дать админа</button>
-            <button type="button" class="primary danger" id="admRevoke">Снять админа</button>
-            <p class="mg-title">Своя роль</p>
-            <label class="field">Роль (например: Модератор или VIP)<input id="admRole" maxlength="24" autocomplete="off"></label>
-            <button type="button" class="primary" id="admSetRole">Поставить роль</button>
-            <button type="button" class="primary danger" id="admClearRole">Убрать роль</button>
-          </div>
-          <p class="sub" id="admMsg"></p>
-        </div>
-      </div>
+    <div class="panel" id="p-feed" hidden><div id="feed"></div></div>
+    <div class="panel" id="p-contacts" hidden>
+      <input id="conSearch" type="search" placeholder="Поиск по контактам" aria-label="Поиск по контактам">
+      <ul id="contacts"></ul>
     </div>
-    <div class="panel" id="p-profile" hidden>
-      <div class="prof">
+    <div class="panel" id="p-profile" hidden><div id="myProfile"></div></div>
+    <div class="panel" id="p-settings" hidden><div id="settings"></div></div>
+    <div class="panel" id="p-account" hidden>
+      <div class="form">
         <span class="ava big" id="bigAva" role="button" tabindex="0" aria-label="Сменить фото"></span>
         <strong id="meName"></strong>
-        <button type="button" class="primary" id="editProfile" aria-expanded="false">✏️ Редактировать профиль</button>
+        <button type="button" class="soft" id="editProfile" aria-expanded="false">Редактировать профиль</button>
         <div class="editbox" id="editBox" hidden>
-        <div class="editbtns">
-          <button type="button" class="link" id="avaChange">Сменить фото</button>
-          <button type="button" class="link" id="avaRemove" hidden>Удалить фото</button>
-          <button type="button" class="link" id="nameEdit">Изменить ник</button>
+          <div class="editbtns">
+            <button type="button" class="link" id="avaChange">Сменить фото</button>
+            <button type="button" class="link" id="avaRemove" hidden>Удалить фото</button>
+            <button type="button" class="link" id="nameEdit">Изменить ник</button>
+          </div>
+          <input type="file" id="avaFile" accept="image/*" hidden>
+          <p class="error" id="avaErr" role="alert"></p>
+          <form id="nameForm" class="nameform" hidden>
+            <input id="nameInput" minlength="2" maxlength="30" autocomplete="off" aria-label="Новый ник" required>
+            <div class="btns"><button class="primary">Сохранить</button><button type="button" class="link" id="nameCancel">Отмена</button></div>
+            <p class="error" id="nameErr" role="alert"></p>
+          </form>
         </div>
-        <input type="file" id="avaFile" accept="image/*" hidden>
-        <p class="error" id="avaErr" role="alert"></p>
-        <form id="nameForm" class="nameform" hidden>
-          <input id="nameInput" minlength="2" maxlength="30" autocomplete="off" aria-label="Новый ник" required>
-          <div class="btns"><button class="primary">Сохранить</button><button type="button" class="link" id="nameCancel">Отмена</button></div>
-          <p class="error" id="nameErr" role="alert"></p>
-        </form>
+        <p class="sub" id="lottoHint"></p>
+        <div id="reels" aria-live="polite"></div>
+        <button type="button" class="primary" id="spin">Крутить</button>
+      </div>
+    </div>
+    <div class="panel" id="p-admin" hidden>
+      <div class="form" id="adminBox">
+        <label class="field">Ник<input id="admName" autocomplete="off" list="admUsers"></label>
+        <datalist id="admUsers"></datalist>
+        <label class="field">Новый пароль<input id="admPass" autocomplete="off"></label>
+        <button type="button" class="primary" id="admReset">Сбросить пароль</button>
+        <label class="field">Сапфиры (можно с минусом)<input id="admStars" type="number" inputmode="numeric"></label>
+        <button type="button" class="primary" id="admGive">Изменить баланс</button>
+        <button type="button" class="primary danger" id="admBan">Забанить</button>
+        <button type="button" class="soft" id="admUnban">Разбанить</button>
+        <div id="ownerBox" class="form" style="padding:0" hidden>
+          <button type="button" class="primary" id="admGrant">Дать админа</button>
+          <button type="button" class="primary danger" id="admRevoke">Снять админа</button>
+          <label class="field">Роль (например: Модератор или VIP)<input id="admRole" maxlength="24" autocomplete="off"></label>
+          <button type="button" class="primary" id="admSetRole">Поставить роль</button>
+          <button type="button" class="soft" id="admClearRole">Убрать роль</button>
         </div>
-        <div class="lotto">
-          <p class="sub" id="lottoHint"></p>
-          <div id="reels" aria-live="polite"></div>
-          <button class="primary" id="spin">Крутить</button>
-        </div>
-        <div class="menu">
-          <button data-go="market">🎁 Маркет <em id="giftCount"></em></button>
-          <button data-go="channels">📢 Каналы</button>
-          <button data-go="settings">⚙️ Настройки</button>
-        </div>
-        <div class="mygifts" id="myGifts" hidden>
-          <p class="mg-title">Мои подарки</p>
-          <div class="mg-grid" id="giftGrid"></div>
-        </div>
-        <button class="link" id="logout">Выйти</button>
+        <p class="sub" id="admMsg"></p>
       </div>
     </div>
     <div class="panel" id="p-channels" hidden>
-      <div class="chform">
-        <button type="button" class="link" id="chBack">‹ Профиль</button>
-        <form id="chCreate" class="chform" style="padding:0">
-          <strong>Создать канал</strong>
-          <input id="chName" placeholder="Название канала" minlength="2" maxlength="40" required>
-          <textarea id="chDesc" placeholder="Описание (необязательно)" maxlength="200" rows="2"></textarea>
-          <button class="primary">Создать канал</button>
-          <p class="error" id="chErr" role="alert"></p>
-        </form>
-        <input id="chSearch" type="search" placeholder="Поиск каналов" aria-label="Поиск каналов">
-      </div>
+      <form id="chCreate" class="chform">
+        <input id="chName" placeholder="Название нового канала" minlength="2" maxlength="40" required>
+        <textarea id="chDesc" placeholder="Описание (необязательно)" maxlength="200" rows="2"></textarea>
+        <button class="primary">Создать канал</button>
+        <p class="error" id="chErr" role="alert"></p>
+      </form>
+      <input id="chSearch" type="search" placeholder="Поиск каналов" aria-label="Поиск каналов">
       <ul id="chlist"></ul>
     </div>
-    <div class="panel" id="p-market" hidden>
-      <div class="market">
-        <button class="link" id="marketBack">‹ Профиль</button>
-        <p class="bal">Баланс: <strong id="stars"></strong> ⭐</p>
-        <div id="marketList" style="display:grid;gap:12px;width:100%"></div>
-      </div>
-    </div>
     <nav id="tabs" aria-label="Разделы">
-      <button data-tab="chats" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12 7.7L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 21 11.5z"/></svg>Чаты</button>
-      <button data-tab="contacts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.2c1.2-2.2 3.2-3.2 5.8-3.2s4.6 1 5.8 3.2"/></svg>Контакты</button>
-      <button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.4.9a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.4-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4.9 2-3.4z"/></svg>Настройки</button>
-      <button data-tab="profile"><span class="ava" id="navAva"></span>Профиль</button>
+      <button type="button" data-tab="chats" aria-current="page"><span data-ic="chat"></span>Чаты</button>
+      <button type="button" data-tab="feed"><span data-ic="feed"></span>Лента</button>
+      <button type="button" data-tab="contacts"><span data-ic="user"></span>Контакты</button>
+      <button type="button" data-tab="profile"><span class="ava" id="navAva"></span>Профиль</button>
     </nav>
   </aside>
   <section id="chat">
     <div class="chat-head" id="chatHead" hidden>
-      <button class="link back" id="back" aria-label="Назад к чатам">‹ Чаты</button>
+      <button type="button" class="icbtn back" id="back" aria-label="Назад к чатам" data-ic="back"></button>
       <div class="who" id="peerBox" role="button" tabindex="0" aria-label="Открыть профиль"><strong id="peerName"></strong><span id="status"></span></div>
       <button type="button" class="link" id="chJoin" hidden></button>
     </div>
     <div id="msgs"><p class="placeholder">Выберите чат или найдите человека по имени.</p></div>
     <div id="upBar" hidden></div>
     <form id="composer" hidden>
-      <button type="button" class="gbtn" id="giftBtn" aria-label="Подарить подарок">🎁</button>
+      <button type="button" class="icbtn" id="attachBtn" aria-label="Прикрепить" aria-haspopup="true" data-ic="clip"></button>
       <textarea id="text" rows="1" maxlength="4000" placeholder="Сообщение" aria-label="Сообщение"></textarea>
-      <button type="button" class="gbtn" id="attachBtn" aria-label="Прикрепить фото, видео или файл" aria-haspopup="true">📎</button>
-      <button class="primary">Отправить</button>
+      <button type="button" class="icbtn" id="giftBtn" aria-label="Подарить подарок" data-ic="gift"></button>
+      <button type="button" class="icbtn" id="micBtn" aria-label="Записать голосовое" data-ic="mic"></button>
+      <button class="icbtn" aria-label="Отправить" data-ic="send"></button>
       <div id="attachMenu" hidden>
-        <button type="button" data-k="media">🖼 Фото или видео</button>
-        <button type="button" data-k="file">📄 Файл</button>
+        <button type="button" data-k="media">Фото или видео</button>
+        <button type="button" data-k="file">Файл</button>
       </div>
       <input type="file" id="fileMedia" accept="image/*,video/*" multiple hidden>
       <input type="file" id="fileAny" multiple hidden>
@@ -340,46 +390,28 @@ a.filecard { display: flex; gap: 10px; align-items: center; color: inherit; text
   </section>
 </div>
 
-<div id="userSheet" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-label="Профиль">
-    <div class="sheet-head">
-      <strong>Профиль</strong>
-      <button type="button" class="link" id="userClose">Закрыть</button>
-    </div>
-    <div class="uprof" id="userBody"></div>
-  </div>
-</div>
-
-<div id="chSheet" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="chSheetTitle">
-    <div class="sheet-head">
-      <strong id="chSheetTitle"></strong>
-      <button type="button" class="link" id="chSheetClose">Закрыть</button>
-    </div>
-    <div class="uprof" id="chSheetBody"></div>
-  </div>
-</div>
-
-<div id="roleSheet" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
-    <div class="sheet-head">
-      <strong class="rtitle" id="roleTitle">ADMIN</strong>
-      <button type="button" class="link" id="roleClose">Закрыть</button>
-    </div>
-    <p class="rtext">Роль ADMIN — это человек, который получил роль администратора: либо он её заслужил, либо это его друг, либо он был 1 из 10 первых людей.</p>
-  </div>
-</div>
-<div id="giftSheet" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="giftTo">
-    <div class="sheet-head">
-      <strong id="giftTo"></strong>
-      <button type="button" class="link" id="giftClose">Закрыть</button>
-    </div>
-    <p class="bal">Баланс: <strong id="giftBal"></strong> ⭐</p>
-    <div class="sheet-grid" id="giftList"></div>
-    <p class="error" id="giftErr" role="alert"></p>
-  </div>
-</div>
+<div id="userSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Профиль">
+  <div class="sheet-head"><strong>Профиль</strong><button type="button" class="link" id="userClose">Закрыть</button></div>
+  <div class="uprof" id="userBody"></div>
+</div></div>
+<div id="chSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="chSheetTitle">
+  <div class="sheet-head"><strong id="chSheetTitle"></strong><button type="button" class="link" id="chSheetClose">Закрыть</button></div>
+  <div class="uprof" id="chSheetBody"></div>
+</div></div>
+<div id="roleSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
+  <div class="sheet-head"><strong class="rtitle" id="roleTitle">ADMIN</strong><button type="button" class="link" id="roleClose">Закрыть</button></div>
+  <p>Роль ADMIN — это человек, который получил роль администратора: либо он её заслужил, либо это его друг, либо он был 1 из 10 первых людей.</p>
+</div></div>
+<div id="giftSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="giftTo">
+  <div class="sheet-head"><strong id="giftTo"></strong><button type="button" class="link" id="giftClose">Закрыть</button></div>
+  <p class="sub">Баланс: <strong id="giftBal"></strong> 💎</p>
+  <div class="grid3" id="giftList"></div>
+  <p class="error" id="giftErr" role="alert"></p>
+</div></div>
+<div id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-head"><strong id="sheetTitle"></strong><button type="button" class="link" id="sheetClose">Закрыть</button></div>
+  <div id="sheetBody" class="uprof"></div>
+</div></div>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -424,6 +456,374 @@ async function api(path, opts = {}) {
   return data;
 }
 
+// ---------- Значки ----------
+const IC = {
+  back: '<path d="M19 12H5m6-7-7 7 7 7"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  edit: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  chat: '<path d="M21 11.5a8.5 8.5 0 0 1-12 7.7L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 21 11.5z"/>',
+  feed: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  clip: '<path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9 17.4a1.6 1.6 0 0 1-2.4-2.4L14 7.5"/>',
+  gift: '<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4.5S10 2 12 7c2-5 5-4 5-2.500S15 7 12 7z"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  send: '<path d="M21 3 3 11l7 3 3 7z"/>', heart: '<path d="M12 20S3 14.500 3 8.500A4.500 4.500 0 0 1 12 6a4.500 4.500 0 0 1 9 2.500C21 14.500 12 20 12 20z"/>',
+  repost: '<path d="M7 7h11v5M17 17H6v-5m12-8 3 3-3 3M6 20l-3-3 3-3"/>', star: '<path d="m12 3 2.7 5.7 6.3.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',
+  snow: '<path d="M12 2v20M3 7l18 10M21 7 3 17"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/>', up: '<path d="M12 20V5m-7 7 7-7 7 7"/>',
+  out: '<path d="M10 4H4v16h6M14 8l4 4-4 4M8 12h10"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
+};
+const ico = (n) => { const s = h('span'); s.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>'; return s.firstChild; };
+document.querySelectorAll('[data-ic]').forEach((el) => el.append(ico(el.dataset.ic)));
+
+function toast(text) {
+  const t = $('#toast'); t.textContent = text; t.hidden = false;
+  clearTimeout(t.timer); t.timer = setTimeout(() => (t.hidden = true), 2600);
+}
+const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body || {}) });
+function openSheet(title, ...kids) { $('#sheetTitle').textContent = title; $('#sheetBody').replaceChildren(...kids); $('#sheet').hidden = false; }
+let spinning = false;
+function closeSheet() { if (!spinning) $('#sheet').hidden = true; }
+$('#sheetClose').onclick = closeSheet;
+$('#sheet').onclick = (e) => { if (e.target.id === 'sheet') closeSheet(); };
+
+// ---------- Снег ----------
+function snow(on) {
+  $('#snow').replaceChildren(...(on ? [...Array(30)].map(() => {
+    const i = h('i'), s = 2 + Math.random() * 3;
+    i.style.cssText = 'left:' + Math.random() * 100 + '%;width:' + s + 'px;height:' + s + 'px;opacity:' + (.2 + Math.random() * .5) + ';animation-duration:' + (9 + Math.random() * 14) + 's;animation-delay:-' + Math.random() * 20 + 's';
+    return i;
+  }) : []));
+}
+snow(local.getItem('snow') !== '0');
+
+// ---------- Подарки ----------
+const GIFTS = __GIFTS__;
+const gimg = (id) => (GIFTS[id] || GIFTS['blue-gift']);
+const fmtStars = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+function setMe(u) { Object.assign(me, u); renderMarket(); }
+function renderMarket() { if (!me) return; if (!$('#p-profile').hidden) renderMyProfile(); if (!$('#p-settings').hidden) renderSettings(); }
+function giftTile(id, extra, onclick) {
+  const g = gimg(id);
+  const el = h(onclick ? 'button' : 'div', { className: 'tile', type: 'button' }, h('img', { src: g.img, alt: g.name }), h('span', { textContent: g.name }), extra || '');
+  if (onclick) el.onclick = () => onclick(el);
+  return el;
+}
+const priceTag = (n) => h('span', { className: 'price', textContent: '💎 ' + n });
+let giftPeer = null;
+function closeGifts() { $('#giftSheet').hidden = true; }
+function openRole(e) { e.preventDefault(); e.stopPropagation(); $('#roleSheet').hidden = false; }
+function closeRole() { $('#roleSheet').hidden = true; }
+$('#roleClose').onclick = closeRole;
+$('#roleSheet').onclick = (e) => { if (e.target.id === 'roleSheet') closeRole(); };
+function openGifts(peer) {
+  giftPeer = peer || null;
+  $('#giftTo').textContent = peer ? 'Подарок для ' + peer.username : 'Подарки';
+  $('#giftBal').textContent = fmtStars(me.stars || 0);
+  $('#giftErr').textContent = '';
+  $('#giftList').replaceChildren(...Object.entries(GIFTS).map(([id, g]) => giftTile(id, priceTag(g.price), () => previewGift(id))));
+  $('#giftSheet').hidden = false;
+}
+function previewGift(id) {
+  const g = GIFTS[id], peer = giftPeer;
+  const buy = h('button', { type: 'button', className: 'primary', disabled: (me.stars || 0) < g.price, textContent: (peer ? 'Подарить за ' : 'Купить себе за ') + g.price + ' 💎' });
+  const err = h('p', { className: 'error' });
+  buy.onclick = async () => {
+    buy.disabled = true;
+    try {
+      setMe(await post(peer ? '/api/gift' : '/api/market/buy', peer ? { to: peer.id, item: id } : { item: id }));
+      closeSheet(); closeGifts(); toast(peer ? 'Подарок отправлен' : 'Подарок лежит в профиле');
+    } catch (e) { err.textContent = e.message; buy.disabled = false; }
+  };
+  openSheet(peer ? 'Отправить подарок' : 'Купить подарок',
+    h('div', { className: 'gift-msg' }, h('img', { src: g.img, alt: g.name }), h('strong', { textContent: g.name }),
+      h('p', { className: 'sub', textContent: peer ? peer.username + ' сможет увидеть его в своём профиле.' : 'Появится в вашем профиле.' })),
+    h('p', { className: 'sub', textContent: 'У вас ' + fmtStars(me.stars || 0) + ' сапфиров' }), buy, err);
+}
+$('#giftBtn').onclick = () => { if (active && active.id !== me.id) openGifts(active); };
+$('#giftClose').onclick = closeGifts;
+$('#giftSheet').onclick = (e) => { if (e.target.id === 'giftSheet') closeGifts(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); closeGifts(); closeUser(); closeRole(); } });
+
+// ---------- Апгрейдер ----------
+function openUpgrader() {
+  const stake = new Set(); let target = null, turn = 0;
+  const total = () => (me.giftList || []).filter((g) => stake.has(g.n)).reduce((s, g) => s + gimg(g.item).price, 0);
+  const chance = () => (target && total() && GIFTS[target].price > total() ? Math.min(95, 90 * total() / GIFTS[target].price) : 0);
+  const left = h('div', { className: 'slot' }), right = h('div', { className: 'slot' });
+  const leftSum = h('div'), rightSum = h('div'), pct = h('b'), ring = h('div', { className: 'ring' }), arrow = h('div', { className: 'arrow' });
+  const mine = h('div', { className: 'grid3 scroll' }), goals = h('div', { className: 'grid3 scroll' });
+  const go = h('button', { type: 'button', className: 'primary violet' });
+  const paint = () => {
+    const c = chance(), first = (me.giftList || []).find((g) => stake.has(g.n));
+    left.replaceChildren(first ? h('img', { src: gimg(first.item).img, alt: '' }) : '◇');
+    right.replaceChildren(target ? h('img', { src: GIFTS[target].img, alt: '' }) : '◇');
+    leftSum.textContent = '💎 ' + total(); rightSum.textContent = '💎 ' + (target ? GIFTS[target].price : 0);
+    pct.textContent = c.toFixed(1) + '%';
+    ring.style.background = 'conic-gradient(#3ddc97 0 ' + c + '%, #b0485f ' + c + '% 100%)';
+    go.textContent = 'Апгрейд · ' + c.toFixed(1) + '%'; go.disabled = !c;
+    mine.replaceChildren(...(me.giftList || []).map((g) => {
+      const t = giftTile(g.item, h('span', { className: 'sub', textContent: '💎 ' + gimg(g.item).price + ' · #' + g.n }), () => {
+        if (spinning) return;
+        if (stake.has(g.n)) stake.delete(g.n); else if (stake.size < 6) stake.add(g.n);
+        paint();
+      });
+      if (stake.has(g.n)) t.classList.add('sel');
+      return t;
+    }));
+    if (!(me.giftList || []).length) mine.replaceChildren(h('p', { className: 'sub', textContent: 'Сначала купите подарок.' }));
+    goals.replaceChildren(...Object.entries(GIFTS).filter(([, g]) => g.price > total()).map(([id, g]) => {
+      const t = giftTile(id, h('span', { className: 'sub', textContent: '💎 ' + g.price }), () => { if (spinning) return; target = id; paint(); });
+      if (id === target) t.classList.add('sel');
+      return t;
+    }));
+  };
+  go.onclick = async () => {
+    const c = chance();
+    if (!c || !confirm('Поставить ' + stake.size + ' подарк. на ' + total() + ' 💎? Шанс ' + c.toFixed(1) + '%. При неудаче они пропадут.')) return;
+    spinning = true; go.disabled = true;
+    try {
+      const r = await post('/api/upgrade', { stake: [...stake], target });
+      // стрелка останавливается ровно там, где выпало число на сервере
+      turn = (Math.floor(turn / 360) + 6) * 360 + r.roll * 3.6;
+      arrow.style.transform = 'rotate(' + turn + 'deg)';
+      await new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 4100));
+      stake.clear(); target = null; setMe(r.user); paint();
+      toast(r.won ? 'Удача! Подарок ваш' : 'Не повезло, ставка сгорела');
+    } catch (e) { toast(e.message); go.disabled = false; }
+    spinning = false;
+  };
+  openSheet('Апгрейдер',
+    h('div', { className: 'upg' }, h('div', {}, 'Ставка', left, leftSum),
+      h('div', { className: 'wheel' }, ring, arrow, h('div', {}, pct, 'Шанс')), h('div', {}, 'Цель', right, rightSum)),
+    h('strong', { textContent: '1. Что поставить (до 6)' }), mine,
+    h('strong', { textContent: '2. Что получить' }), goals, go,
+    h('p', { className: 'sub', textContent: 'Только игровые подарки. Шанс = 90% × ставка / цель, максимум 95%.' }));
+  paint();
+}
+
+// ---------- Профиль ----------
+let profTab = 'gifts';
+function profileNodes(u, own) {
+  const list = u.giftList || [];
+  const big = h('span', { className: 'ava big' });
+  setAva(big, u.username, u.id, u.av);
+  const quick = (icon, label, fn) => { const b = h('button', { type: 'button' }, ico(icon), label); b.onclick = fn; return b; };
+  const badges = [['✦', 'Участник', true], ['◆', 'Коллекционер', list.length >= 3], ['✎', 'Автор', u.postCount > 0], ['🎁', 'Первый подарок', list.length > 0], ['№', 'Свой номер', !!u.num]].filter((b) => b[2]);
+  const balance = own ? h('button', { type: 'button', className: 'pill', textContent: 'Баланс: 💎 ' + fmtStars(u.stars || 0) + ' ›' }) : h('span', { className: 'pill', textContent: '💎 ' + fmtStars(u.stars || 0) });
+  if (own) balance.onclick = () => openGifts();
+  const top = h('div', { className: 'profile-top' }, big,
+    h('span', { className: 'uname' }, u.username, admTag(u.admin, u.role)),
+    balance,
+    h('div', { className: 'quick' }, ...(own
+      ? [quick('gift', 'Подарки', () => openGifts()), quick('up', 'Апгрейдер', openUpgrader), quick('edit', 'Изменить', () => showTab('account')), quick('gear', 'Настройки', () => showTab('settings'))]
+      : [quick('chat', 'Чат', () => { closeUser(); showTab('chats'); openChat({ id: u.id, username: u.username, admin: u.admin, role: u.role }); }),
+         quick('gift', 'Подарок', () => openGifts(u))])),
+    h('div', { className: 'showcase' }, h('h3', {}, 'ВИТРИНА ДОСТИЖЕНИЙ', h('span', { textContent: badges.length + '/5' })),
+      h('div', { className: 'badges' }, ...badges.map((b) => h('div', {}, h('b', { textContent: b[0] }), b[1])))));
+  const info = h('div', { className: 'info' },
+    h('strong', { textContent: '@' + u.username.replace(/ /g, '_').toLowerCase() }),
+    h('span', { textContent: 'С нами с ' + new Date(u.created || Date.now()).toLocaleDateString('ru', { day: 'numeric', month: 'long', year: 'numeric' }) }),
+    h('span', { textContent: u.num ? '№ ' + fmtNum(u.num) : 'Номер ещё не выбран' }));
+  const body = h('div');
+  const seg = h('div', { className: 'seg' }, ...[['gifts', 'Подарки'], ['posts', 'Посты']].map(([id, label]) => {
+    const b = h('button', { type: 'button', textContent: label });
+    b.setAttribute('aria-pressed', String(profTab === id));
+    b.onclick = () => { profTab = id; [...seg.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); fill(); };
+    return b;
+  }));
+  async function fill() {
+    if (profTab === 'gifts') {
+      body.replaceChildren(list.length
+        ? h('div', { className: 'grid3' }, ...list.map((g) => giftTile(g.item, h('span', { className: 'sub', textContent: '#' + g.n }))))
+        : h('p', { className: 'empty', textContent: 'Подарков пока нет' }));
+      return;
+    }
+    try {
+      const posts = (await api('/api/feed')).filter((p) => p.author.id === u.id);
+      if (profTab === 'posts') body.replaceChildren(...(posts.length ? posts.map(postCard) : [h('p', { className: 'empty', textContent: 'Постов пока нет' })]));
+    } catch (e) { body.replaceChildren(h('p', { className: 'empty', textContent: e.message })); }
+  }
+  fill();
+  return [top, info, seg, body];
+}
+function renderMyProfile() { $('#myProfile').replaceChildren(...profileNodes(me, true)); }
+let userReq = 0;
+function closeUser() { $('#userSheet').hidden = true; userReq++; }
+function profAva(el, id) { el.onclick = (e) => { e.stopPropagation(); openUser(id); }; return el; }
+async function openUser(id) {
+  if (id === me.id) return;
+  const box = $('#userBody'), req = ++userReq;
+  box.replaceChildren(h('p', { className: 'sub', textContent: 'Загрузка…' }));
+  $('#userSheet').hidden = false;
+  try {
+    const u = await api('/api/users/' + id);
+    if (req !== userReq) return;
+    if (u.banned) box.replaceChildren(h('p', { className: 'empty', textContent: '👻 ' + u.username }));
+    else box.replaceChildren(...profileNodes(u, false));
+  } catch (err) { if (req === userReq) box.replaceChildren(h('p', { className: 'error', textContent: err.message })); }
+}
+$('#userClose').onclick = closeUser;
+$('#userSheet').onclick = (e) => { if (e.target.id === 'userSheet') closeUser(); };
+
+// ---------- Лента ----------
+let feedFilter = 'all', feedPosts = [];
+async function loadFeed() {
+  try { feedPosts = await api('/api/feed'); } catch (e) { $('#feed').replaceChildren(h('p', { className: 'empty', textContent: e.message })); return; }
+  renderFeed();
+}
+function renderFeed() {
+  const list = feedPosts.filter((p) => (feedFilter === 'fav' ? p.fav : feedFilter === 'mine' ? p.author.id === me.id : true));
+  $('#feed').replaceChildren(...(list.length ? list.map(postCard) : [h('p', { className: 'empty', textContent: 'Здесь пока пусто. Нажмите «+», чтобы написать пост.' })]));
+}
+function postCard(p) {
+  const card = h('article', { className: 'post' });
+  const paint = (x) => {
+    const a = h('span', { className: 'ava' });
+    setAva(a, x.author.username, x.author.id, x.author.av);
+    const head = h('div', { className: 'post-head' }, profAva(a, x.author.id),
+      h('div', {}, h('strong', {}, x.author.username, admTag(x.author.admin, x.author.role)), h('small', { textContent: fmtWhen(x.created_at) + (x.repost ? ' · репост от ' + x.repost : '') })));
+    if (x.author.id === me.id || me.admin) {
+      const del = h('button', { type: 'button', className: 'icbtn', ariaLabel: 'Удалить пост' }, ico('trash'));
+      del.onclick = async () => { if (!confirm('Удалить пост?')) return; try { await post('/api/feed/' + x.id + '/delete'); card.remove(); feedPosts = feedPosts.filter((y) => y.id !== x.id); } catch (e) { toast(e.message); } };
+      head.append(del);
+    }
+    const act = (icon, label, on, name, fn) => {
+      const b = h('button', { type: 'button', className: on ? 'on' : '', ariaLabel: name }, ico(icon), label ? String(label) : '');
+      b.onclick = fn || (async () => { try { const r = await post('/api/feed/' + x.id + '/' + icon); Object.assign(x, r); paint(x); } catch (e) { toast(e.message); } });
+      return b;
+    };
+    card.replaceChildren(head,
+      ...(x.body ? [h('p', { className: 'post-body', textContent: x.body })] : []),
+      ...(x.file ? [fileNode(x.file)] : []),
+      h('div', { className: 'acts' },
+        act('heart', x.likes, x.liked, 'Нравится'),
+        act('chat', x.comments.length, false, 'Комментарии', () => openComments(x, paint)),
+        act('repost', '', false, 'Репостнуть', async () => { try { await post('/api/feed/' + x.id + '/repost'); toast('Добавлено в вашу ленту'); loadFeed(); } catch (e) { toast(e.message); } }),
+        act('star', '', x.fav, 'В избранные'),
+        h('span', {}, ico('eye'), String(x.views))));
+  };
+  paint(p);
+  return card;
+}
+function openComments(p, repaint) {
+  const list = h('div', { className: 'uprof' }), input = h('input', { placeholder: 'Комментарий', maxLength: 500, ariaLabel: 'Комментарий' });
+  const send = h('button', { className: 'primary', textContent: 'Отправить' });
+  const form = h('form', { className: 'uprof' }, input, send);
+  const fill = () => list.replaceChildren(...(p.comments.length ? p.comments.map((c) => {
+    const a = h('span', { className: 'ava row' });
+    setAva(a, c.author.username, c.author.id, c.author.av);
+    return h('div', { className: 'cmt' }, profAva(a, c.author.id), h('div', {}, h('strong', { textContent: c.author.username }), h('p', { textContent: c.body })));
+  }) : [h('p', { className: 'sub', textContent: 'Комментариев пока нет' })]));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (!input.value.trim()) return;
+    send.disabled = true;
+    try { Object.assign(p, await post('/api/feed/' + p.id + '/comment', { body: input.value })); input.value = ''; fill(); repaint(p); } catch (err) { toast(err.message); }
+    send.disabled = false;
+  };
+  fill();
+  openSheet('Комментарии', list, form);
+}
+$('#hPost').onclick = () => {
+  const text = h('textarea', { placeholder: 'Что нового?', maxLength: 2000, rows: 4, ariaLabel: 'Текст поста' });
+  const file = h('input', { type: 'file', accept: 'image/*,video/*', ariaLabel: 'Фото или видео' });
+  const send = h('button', { type: 'button', className: 'primary', textContent: 'Опубликовать' });
+  const err = h('p', { className: 'error' });
+  send.onclick = async () => {
+    send.disabled = true; err.textContent = '';
+    try {
+      const f = file.files[0];
+      if (f && f.size > MAX_FILE) throw new Error('Файл больше 20 МБ');
+      const up = f ? await uploadFile(f, 'Отправка') : null;
+      await post('/api/feed', { body: text.value, file: up ? up.id : '' });
+      closeSheet(); loadFeed();
+    } catch (e) { err.textContent = e.message; send.disabled = false; }
+  };
+  openSheet('Новый пост', text, file, send, err);
+};
+
+// ---------- Настройки ----------
+function item(icon, color, label, value, fn) {
+  const sq = h('span', { className: 'sq' }, ico(icon)); sq.style.background = color;
+  const b = h('button', { type: 'button', className: 'item' }, sq, h('span', { textContent: label }), h('em', { textContent: value ? value + ' ›' : '›' }));
+  b.onclick = fn;
+  return b;
+}
+function toggle(icon, color, label, on, fn) {
+  const b = item(icon, color, label, '', () => { const v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(v)); fn(v); });
+  b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(on));
+  b.lastChild.replaceWith(h('span', { className: 'switch' }));
+  return b;
+}
+const group = (title, ...kids) => h('div', { className: 'group' }, ...(title ? [h('h3', { textContent: title })] : []), ...kids);
+function renderSettings() {
+  $('#settings').replaceChildren(
+    group('', item('user', '#1e8cf0', 'Аккаунт', 'имя, фото, номер', () => showTab('account'))),
+    group('Оформление',
+      item('gear', '#3aa6e8', 'Тема', document.documentElement.dataset.theme === 'light' ? 'светлая' : 'тёмная', () => { const v = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; local.setItem('theme', v); applyTheme(v); renderSettings(); }),
+      toggle('snow', '#40b4f0', 'Снег', local.getItem('snow') !== '0', (v) => { local.setItem('snow', v ? '1' : '0'); snow(v); })),
+    group('Возможности',
+      item('gift', '#ee4a6a', 'Маркет подарков', '', () => openGifts()),
+      item('up', '#8b5cf6', 'Апгрейдер', '', openUpgrader),
+      item('star', '#f5a623', 'Мои сапфиры', fmtStars(me.stars || 0), () => openGifts()),
+      item('lock', '#2fbf71', 'Цена входящего сообщения', me.msgPrice ? me.msgPrice + ' 💎' : 'бесплатно', setPrice),
+      item('feed', '#c44fd8', 'Каналы', '', () => showTab('channels')),
+      ...(me.admin ? [item('shield', '#f0554a', 'Админ-панель', '', () => showTab('admin'))] : [])),
+    group('', item('out', '#e0484d', 'Выйти', '', logout), item('trash', '#8a2c35', 'Удалить аккаунт', '', deleteAccount)));
+}
+function setPrice() {
+  const input = h('input', { type: 'number', inputMode: 'numeric', min: 0, max: 10000, value: me.msgPrice || 0, ariaLabel: 'Цена в сапфирах' });
+  const save = h('button', { type: 'button', className: 'primary', textContent: 'Сохранить' });
+  save.onclick = async () => { try { setMe(await post('/api/profile/price', { price: input.value })); closeSheet(); toast('Цена сохранена'); } catch (e) { toast(e.message); } };
+  openSheet('Платные сообщения', h('p', { className: 'sub', textContent: 'Столько сапфиров платит отправитель за каждое сообщение вам. 0 — бесплатно.' }), input, save);
+}
+function deleteAccount() {
+  const input = h('input', { type: 'password', placeholder: 'Пароль', ariaLabel: 'Пароль', autocomplete: 'current-password' });
+  const b = h('button', { type: 'button', className: 'primary danger', textContent: 'Удалить навсегда' });
+  b.onclick = async () => { try { await post('/api/profile/delete', { password: input.value }); closeSheet(); logout(); } catch (e) { toast(e.message); } };
+  openSheet('Удалить аккаунт', h('p', { className: 'sub', textContent: 'Войти в этот аккаунт больше не получится.' }), input, b);
+}
+
+// ---------- Шапка, фильтры, голосовые ----------
+let chatFilter = 'all';
+function chips(sel, fn) {
+  const box = $(sel);
+  box.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.f === 'channels') return showTab('channels');
+    [...box.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    fn(b.dataset.f);
+  };
+}
+chips('#chatChips', (f) => { chatFilter = f; renderList(convs); });
+chips('#feedChips', (f) => { feedFilter = f; renderFeed(); });
+$('#hSearch').onclick = () => { const s = $('#search'); s.hidden = !s.hidden; if (s.hidden) { s.value = ''; renderList(convs); } else s.focus(); };
+$('#hNew').onclick = () => showTab('contacts');
+$('#headBack').onclick = () => showTab(curTab === 'channels' || curTab === 'settings' ? 'profile' : 'settings');
+$('#conSearch').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderContacts, 200); };
+
+let recorder = null;
+$('#micBtn').onclick = async () => {
+  if (recorder) return recorder.stop();
+  if (!active || !navigator.mediaDevices || !window.MediaRecorder) return toast('Запись голоса здесь недоступна (нужен HTTPS и чат с человеком)');
+  const peer = active;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return toast('Нет доступа к микрофону'); }
+  const parts = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => parts.push(e.data);
+  recorder.onstop = async () => {
+    const type = (recorder.mimeType || 'audio/webm').split(';')[0];
+    recorder = null; $('#micBtn').classList.remove('rec');
+    stream.getTracks().forEach((t) => t.stop());
+    if (!active || active.id !== peer.id) return;
+    await sendFiles([new File(parts, 'Голосовое сообщение.' + (type.includes('mp4') ? 'm4a' : 'webm'), { type })]);
+  };
+  recorder.start(); $('#micBtn').classList.add('rec'); toast('Идёт запись. Нажмите ещё раз, чтобы отправить');
+};
+
 // ---------- Вход ----------
 function setMode(reg) {
   registerMode = reg;
@@ -451,11 +851,11 @@ function logout() {
   if (ws) { ws.onclose = null; ws.close(); }
   token = me = active = activeCh = null; convs = [];
   local.removeItem('token');
+  $('#sheet').hidden = $('#userSheet').hidden = $('#giftSheet').hidden = true; spinning = false;
   $('#banner').hidden = true;
   $('#app').hidden = true; $('#auth').hidden = false;
   $('#app').classList.remove('chat-open');
 }
-$('#logout').onclick = logout;
 
 // ---------- Список чатов ----------
 const SAVED = 'Избранное';
@@ -477,7 +877,9 @@ function renderList(items, isSearch = false) {
     items.find((c) => c.id === me.id) || { id: me.id, username: me.username, unread: 0 },
     ...items.filter((c) => c.id !== me.id),
   ];
-  for (const c of rows) {
+  const shown = isSearch || chatFilter === 'all' ? rows : rows.filter((c) => (chatFilter === 'unread' ? c.unread : c.id !== me.id));
+  if (!shown.length && !isSearch) ul.append(h('li', { className: 'empty', textContent: 'Здесь пока пусто' }));
+  for (const c of shown) {
     const saved = c.id === me.id;
     const name = saved ? SAVED : c.username;
     const preview = c.last_body
@@ -494,7 +896,7 @@ function renderList(items, isSearch = false) {
     ul.append(h('li', {}, btn));
   }
   if (isSearch && !items.length) ul.append(h('li', { className: 'empty', textContent: 'Никого не найдено' }));
-  if (!isSearch && rows.length === 1) ul.append(h('li', { className: 'empty', textContent: 'Других переписок пока нет. Найдите человека по имени или номеру.' }));
+  if (!isSearch && chatFilter === 'all' && rows.length === 1) ul.append(h('li', { className: 'empty', textContent: 'Других переписок пока нет. Найдите человека по имени или номеру.' }));
 }
 async function loadConvs() { convs = await api('/api/conversations'); if (!$('#search').value) renderList(convs); }
 
@@ -523,10 +925,11 @@ function giftCard(m, mine) {
 }
 const MAX_FILE = 20 * 1024 * 1024;
 const fmtSize = (n) => n < 1024 ? n + ' Б' : n < 1048576 ? Math.round(n / 1024) + ' КБ' : (n / 1048576).toFixed(1) + ' МБ';
-const lastText = (m) => m.body || (m.file ? (m.file.kind === 'image' ? '🖼 Фото' : m.file.kind === 'video' ? '🎞 Видео' : '📎 ' + m.file.name) : '');
+const lastText = (m) => m.body || (m.file ? (m.file.kind === 'image' ? '🖼 Фото' : m.file.kind === 'video' ? '🎞 Видео' : m.file.kind === 'audio' ? '🎤 Голосовое сообщение' : '📎 ' + m.file.name) : '');
 function fileNode(f) {
   const url = '/file/' + f.id;
   if (f.kind === 'image') return h('a', { href: url, target: '_blank', rel: 'noopener' }, h('img', { className: 'att', src: url, alt: f.name }));
+  if (f.kind === 'audio') return h('audio', { className: 'att', src: url, controls: true, preload: 'metadata' });
   if (f.kind === 'video') return h('video', { className: 'att', src: url, controls: true, preload: 'metadata', playsInline: true });
   return h('a', { className: 'filecard', href: url + '?dl=1', download: f.name },
     h('span', { className: 'fic', textContent: '📄' }),
@@ -566,6 +969,7 @@ async function openChat(peer) {
   $('#app').classList.add('chat-open');
   $('#chatHead').hidden = false; $('#composer').hidden = !!peer.banned; $('#attachBtn').hidden = false;
   $('#giftBtn').hidden = peer.id === me.id;
+  $('#micBtn').hidden = !!peer.banned;
   $('#peerName').replaceChildren(peer.username, admTag(peer.admin && peer.id !== me.id, peer.id !== me.id && peer.role));
   $('#msgs').className = peer.id === me.id ? 'saved' : '';
   $('#msgs').replaceChildren();
@@ -686,7 +1090,7 @@ function handle(d) {
     if (!c) convs.push(c = { id: pid, username: incoming ? m.sender_name : m.recipient_name, admin: incoming ? m.sender_admin : m.recipient_admin, role: (incoming ? m.sender_role : m.recipient_role) || '', av: (incoming ? m.sender_av : m.recipient_av) || 0, unread: 0 });
     Object.assign(c, { last_body: lastText(m), last_at: m.created_at, last_sender: m.sender_id });
     const open = active && active.id === pid;
-    if (incoming && m.gift) { me.giftList = (me.giftList || []).concat([{ item: m.gift, at: m.created_at }]); me.gifts = (me.gifts || 0) + 1; renderMarket(); }
+    if (m.gift || m.paid) api('/api/me').then(setMe).catch(() => {});
     if (incoming && !open) c.unread++;
     convs.sort((a, b) => b.last_at - a.last_at);
     if (!$('#search').value) renderList(convs);
@@ -706,7 +1110,7 @@ function handle(d) {
     online = new Set(d.ids); updateStatus();
   } else if (d.type === 'user') {
     const u = d.user, c = convs.find((x) => x.id === u.id);
-    if (u.id === me.id) { me.admin = !!u.admin; me.role = u.role || ''; me.username = u.username; me.av = u.av || 0; $('#adminBox').hidden = !me.admin; renderMe(); }
+    if (u.id === me.id) { me.admin = !!u.admin; me.role = u.role || ''; me.username = u.username; me.av = u.av || 0; renderMe(); }
     if (c) { Object.assign(c, { username: u.username, admin: u.admin, role: u.role || '', banned: !!u.banned, num: u.num, av: u.av || 0 }); if (!$('#search').value) renderList(convs); }
     if (active && active.id === u.id && u.id !== me.id) {
       Object.assign(active, { username: u.username, admin: u.admin, role: u.role || '', banned: !!u.banned, av: u.av || 0 });
@@ -722,20 +1126,32 @@ function handle(d) {
 }
 
 // ---------- Вкладки внизу ----------
-const TABS = { chats: 'Чаты', contacts: 'Контакты', settings: 'Настройки', profile: 'Профиль', market: 'Маркет', channels: 'Каналы' };
+const TABS = { chats: 'Чаты', feed: 'Лента', contacts: 'Контакты', profile: 'Профиль', settings: 'Настройки', account: 'Аккаунт', admin: 'Админ-панель', channels: 'Каналы' };
+let curTab = 'chats';
 function showTab(id) {
+  curTab = id;
   for (const k in TABS) $('#p-' + k).hidden = k !== id;
-  document.querySelectorAll('#tabs button').forEach((b) => (b.dataset.tab === (id === 'market' || id === 'channels' ? 'profile' : id) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  const root = ['chats', 'feed', 'contacts', 'profile'].includes(id);
+  document.querySelectorAll('#tabs button').forEach((b) => (b.dataset.tab === (root ? id : 'profile') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   $('#tabTitle').textContent = TABS[id];
+  $('#sideHead').hidden = id === 'profile';
+  $('#sideHead').classList.toggle('sub-page', !root);
+  $('#headBack').hidden = root;
+  $('#hSearch').hidden = $('#hNew').hidden = id !== 'chats';
+  $('#hPost').hidden = id !== 'feed';
+  $('#chatChips').hidden = id !== 'chats';
+  $('#feedChips').hidden = id !== 'feed';
+  if (id === 'feed') loadFeed();
   if (id === 'contacts') renderContacts();
-  if (id === 'market') renderMarket();
+  if (id === 'profile') { renderMyProfile(); api('/api/me').then(setMe).catch(() => {}); }
+  if (id === 'settings') renderSettings();
   if (id === 'channels') renderChannels();
 }
 document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
 async function renderContacts() {
   const ul = $('#contacts');
   let users = [];
-  try { users = await api('/api/users?q='); } catch {}
+  try { users = await api('/api/users?q=' + encodeURIComponent($('#conSearch').value.trim())); } catch {}
   ul.replaceChildren();
   if (!users.length) { ul.append(h('li', { className: 'empty', textContent: 'Пока здесь никого нет. Отправьте друзьям ссылку на этот сайт, и они появятся здесь после регистрации.' })); return; }
   for (const u of users) {
@@ -744,13 +1160,8 @@ async function renderContacts() {
     ul.append(h('li', {}, btn));
   }
 }
-function applyTheme(v) {
-  if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v;
-  else delete document.documentElement.dataset.theme;
-}
-$('#theme').value = local.getItem('theme') || 'auto';
-applyTheme($('#theme').value);
-$('#theme').onchange = (e) => { local.setItem('theme', e.target.value); applyTheme(e.target.value); };
+function applyTheme(v) { document.documentElement.dataset.theme = v === 'light' ? 'light' : 'dark'; }
+applyTheme(local.getItem('theme'));
 
 // ---------- Казино: розыгрыш номера ----------
 const reels = [...Array(7)].map(() => h('span', { className: 'reel', textContent: '?' }));
@@ -785,128 +1196,6 @@ $('#spin').onclick = async () => {
   });
 };
 
-// ---------- Маркет ----------
-const GIFT_PRICE = 2000;
-const fmtStars = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-function renderMarket() {
-  $('#stars').textContent = fmtStars(me.stars || 0);
-  $('#giftCount').textContent = me.gifts ? '× ' + me.gifts : '';
-  $('#marketList').replaceChildren(...Object.entries(GIFTS).map(([id, g]) => {
-    const btn = h('button', { className: 'primary', textContent: 'Купить', disabled: (me.stars || 0) < g.price });
-    btn.onclick = () => buyGift(id, btn);
-    return h('div', { className: 'gift' },
-      h('img', { src: g.img, alt: g.name, width: 260, height: 260 }),
-      h('strong', { textContent: g.name }),
-      h('span', { className: 'price', textContent: fmtStars(g.price) + ' ⭐' }),
-      btn,
-      h('p', { className: 'sub', textContent: marketNote[id] || '' }),
-    );
-  }));
-  renderGifts();
-}
-const marketNote = {};
-async function buyGift(id, btn) {
-  btn.disabled = true;
-  try {
-    const u = await api('/api/market/buy', { method: 'POST', body: JSON.stringify({ item: id }) });
-    me.stars = u.stars; me.gifts = u.gifts; me.giftList = u.giftList;
-    marketNote[id] = 'Подарок куплен и лежит у вас.';
-  } catch (err) { marketNote[id] = err.message; }
-  renderMarket();
-}
-const GIFTS = {
-  'blue-gift': { name: 'Синий подарок', img: '/gift-blue.jpg', price: GIFT_PRICE },
-  'space-rocket': { name: 'Space Rocket', img: '/gift-space-rocket.jpg', price: 10000 },
-  'neon-beats': { name: 'Neon Beats', img: '/gift-neon-beats.jpg', price: 6000 },
-  'blue-diamond': { name: 'Blue Diamond', img: '/gift-blue-diamond.jpg', price: 8900 },
-  'yotapk': { name: 'YotaPK', img: '/gift-yotapk.jpg', price: 100000 },
-};
-function renderGifts() {
-  const list = me.giftList || [];
-  $('#myGifts').hidden = !list.length;
-  $('#giftGrid').replaceChildren(...list.map((g) => {
-    const info = GIFTS[g.item] || GIFTS['blue-gift'];
-    return h('div', { className: 'mg-item' }, h('img', { src: info.img, alt: info.name }), h('span', { textContent: info.name }));
-  }));
-}
-document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => showTab(b.dataset.go)));
-$('#marketBack').onclick = () => showTab('profile');
-
-// ---------- Подарок другу из чата ----------
-function closeGifts() { $('#giftSheet').hidden = true; }
-function openRole(e) { e.preventDefault(); e.stopPropagation(); $('#roleSheet').hidden = false; }
-function closeRole() { $('#roleSheet').hidden = true; }
-$('#roleClose').onclick = closeRole;
-$('#roleSheet').onclick = (e) => { if (e.target.id === 'roleSheet') closeRole(); };
-function openGifts() {
-  if (!active || active.id === me.id) return;
-  $('#giftTo').textContent = 'Подарок для ' + active.username;
-  $('#giftBal').textContent = fmtStars(me.stars || 0);
-  $('#giftErr').textContent = '';
-  $('#giftList').replaceChildren(...Object.entries(GIFTS).map(([id, g]) => {
-    const btn = h('button', { className: 'primary', textContent: 'Подарить', disabled: (me.stars || 0) < g.price });
-    btn.onclick = () => sendGift(id, btn);
-    return h('div', { className: 'gift' },
-      h('img', { src: g.img, alt: g.name, width: 260, height: 260 }),
-      h('strong', { textContent: g.name }),
-      h('span', { className: 'price', textContent: fmtStars(g.price) + ' ⭐' }),
-      btn,
-    );
-  }));
-  $('#giftSheet').hidden = false;
-}
-async function sendGift(item, btn) {
-  if (!active) return;
-  btn.disabled = true;
-  $('#giftErr').textContent = '';
-  try {
-    const u = await api('/api/gift', { method: 'POST', body: JSON.stringify({ to: active.id, item }) });
-    me.stars = u.stars; me.gifts = u.gifts; me.giftList = u.giftList;
-    renderMarket();
-    closeGifts();
-  } catch (err) { $('#giftErr').textContent = err.message; btn.disabled = false; }
-}
-$('#giftBtn').onclick = openGifts;
-$('#giftClose').onclick = closeGifts;
-$('#giftSheet').onclick = (e) => { if (e.target.id === 'giftSheet') closeGifts(); };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeGifts(); closeUser(); closeRole(); } });
-
-// ---------- Профиль другого человека ----------
-let userReq = 0;
-function closeUser() { $('#userSheet').hidden = true; userReq++; }
-function profAva(el, id) { el.onclick = (e) => { e.stopPropagation(); openUser(id); }; return el; }
-async function openUser(id) {
-  if (id === me.id) return;
-  const box = $('#userBody'), req = ++userReq;
-  box.replaceChildren(h('p', { className: 'sub', textContent: 'Загрузка…' }));
-  $('#userSheet').hidden = false;
-  try {
-    const u = await api('/api/users/' + id);
-    if (req !== userReq) return;
-    if (u.banned) { box.replaceChildren(h('span', { className: 'ava big ghost', textContent: '👻' }), h('strong', { className: 'uname', textContent: u.username })); return; }
-    const list = u.giftList || [];
-    const bigAva = h('span', { className: 'ava big' });
-    setAva(bigAva, u.username, u.id, u.av);
-    box.replaceChildren(
-      bigAva,
-      h('strong', { className: 'uname' }, u.username, admTag(u.admin, u.role)),
-      h('p', { className: 'bal', textContent: fmtStars(u.stars || 0) + ' ⭐' }),
-      h('div', { className: 'mygifts' },
-        h('p', { className: 'mg-title', textContent: 'Подарки' }),
-        list.length
-          ? h('div', { className: 'mg-grid' }, ...list.map((g) => {
-              const info = GIFTS[g.item] || GIFTS['blue-gift'];
-              return h('div', { className: 'mg-item' }, h('img', { src: info.img, alt: info.name }), h('span', { textContent: info.name }));
-            }))
-          : h('p', { className: 'sub', textContent: 'Подарков пока нет' }),
-      ),
-    );
-  } catch (err) {
-    if (req === userReq) box.replaceChildren(h('p', { className: 'error', textContent: err.message }));
-  }
-}
-$('#userClose').onclick = closeUser;
-$('#userSheet').onclick = (e) => { if (e.target.id === 'userSheet') closeUser(); };
 $('#peerBox').onclick = () => { if (activeCh) return openChInfo(); if (active && active.id !== me.id) openUser(active.id); };
 $('#peerBox').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#peerBox').click(); } };
 
@@ -954,7 +1243,8 @@ async function openChannel(id) {
     $('#app').classList.add('chat-open');
     $('#chatHead').hidden = false;
     $('#giftBtn').hidden = true;
-    $('#peerName').textContent = '📢 ' + c.name;
+    $('#peerName').textContent = c.name;
+    $('#micBtn').hidden = true;
     $('#msgs').className = '';
     $('#msgs').replaceChildren();
     if (!c.posts.length) $('#msgs').append(h('p', { className: 'placeholder', textContent: c.canPost ? 'Канал пуст. Напишите первую запись.' : 'Записей пока нет.' }));
@@ -1025,7 +1315,6 @@ $('#chCreate').onsubmit = async (e) => {
   } catch (err) { $('#chErr').textContent = err.message; }
 };
 $('#chSearch').oninput = () => { clearTimeout(chTimer); chTimer = setTimeout(renderChannels, 200); };
-$('#chBack').onclick = () => showTab('profile');
 
 // ---------- Админка ----------
 async function adm(path, body) {
@@ -1095,7 +1384,7 @@ async function saveAvatar(image) {
 function setEditing(on) {
   $('#editBox').hidden = !on;
   $('#editProfile').setAttribute('aria-expanded', String(on));
-  $('#editProfile').textContent = on ? '✓ Готово' : '✏️ Редактировать профиль';
+  $('#editProfile').textContent = on ? 'Готово' : 'Редактировать профиль';
   if (!on) { closeNameForm(); $('#avaErr').textContent = ''; }
 }
 $('#editProfile').onclick = () => setEditing($('#editBox').hidden);
@@ -1133,7 +1422,6 @@ async function start() {
   renderMe();
   renderLotto();
   renderMarket();
-  $('#adminBox').hidden = !me.admin;
   $('#ownerBox').hidden = !me.owner;
   showTab('chats');
   try { await loadConvs(); } catch {}
@@ -1170,6 +1458,7 @@ const SW = "self.addEventListener('install', () => self.skipWaiting());\n" +
   "self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));\n" +
   "self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request)));\n";
 const ASSETS = {
+  ...WINTER_SVG,
   '/manifest.webmanifest': ['application/manifest+json; charset=utf-8', MANIFEST],
   '/sw.js': ['text/javascript; charset=utf-8', SW],
   '/icon-192.png': ['image/png', ICON192],
@@ -1185,7 +1474,7 @@ const ASSETS = {
 // ---------- Данные ----------
 // Если задана переменная DATABASE_URL, всё хранится в базе PostgreSQL (аккаунты не пропадают).
 // Иначе данные лежат в файле: на бесплатном хостинге он стирается при перезапуске.
-let db = { users: [], messages: [], channels: [], posts: [], files: {}, next: 1, secret: crypto.randomBytes(32).toString('hex') };
+let db = { users: [], messages: [], channels: [], posts: [], feed: [], files: {}, next: 1, secret: crypto.randomBytes(32).toString('hex') };
 let pool = null, chain = Promise.resolve(), timer;
 
 const upsert = () => pool.query(
@@ -1219,7 +1508,7 @@ async function init() {
     try { db = { ...db, ...JSON.parse(fs.readFileSync(FILE, 'utf8')) }; } catch {}
     console.log('Данные хранятся в файле ' + FILE + ' (на бесплатном хостинге он может стираться).');
   }
-  for (const u of db.users) { if (!u.sk) u.sk = skeleton(u.lc); if (typeof u.stars !== 'number') u.stars = STARTER; if (!Array.isArray(u.gifts)) u.gifts = []; }
+  for (const u of db.users) { if (!u.sk) u.sk = skeleton(u.lc); if (typeof u.stars !== 'number') u.stars = STARTER; if (!Array.isArray(u.gifts)) u.gifts = []; for (const g of u.gifts) if (!g.n) g.n = db.next++; }
   await writeNow();
 }
 
@@ -1228,7 +1517,8 @@ const DELETED = 'Аккаунт удалён';
 const pub = (u) => (u.banned
   ? { id: u.id, username: DELETED, num: null, admin: false, banned: true }
   : { id: u.id, username: u.username, num: u.num || null, admin: isAdmin(u), role: u.role || '', av: u.avv || 0 });
-const self = (u) => ({ ...pub(u), stars: u.stars, gifts: u.gifts.length, giftList: u.gifts, admin: isAdmin(u), owner: isOwner(u) }); // то, что видит только владелец
+const card = (u) => ({ created: u.created, postCount: db.feed.filter((x) => x.by === u.id).length });
+const self = (u) => ({ ...pub(u), ...card(u), msgPrice: u.msgPrice || 0, stars: u.stars, gifts: u.gifts.length, giftList: u.gifts, admin: isAdmin(u), owner: isOwner(u) }); // то, что видит только владелец
 const userById = (id) => db.users.find((u) => u.id === id);
 const ADMIN = (process.env.ADMIN_NAME || 'bloda').trim().toLowerCase();
 const isOwner = (u) => !!ADMIN && u.lc === ADMIN; // главный админ: задан в ADMIN_NAME, его права снять нельзя
@@ -1309,9 +1599,10 @@ const MAX_UPLOAD = 20 * 1024 * 1024;
 const UP_DIR = path.join(path.dirname(path.resolve(FILE)), 'uploads');
 const IMG_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 const VID_TYPES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
-const fileKind = (t) => (IMG_TYPES.has(t) ? 'image' : VID_TYPES.has(t) ? 'video' : 'file');
+const AUD_TYPES = new Set(['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg']);
+const fileKind = (t) => (IMG_TYPES.has(t) ? 'image' : VID_TYPES.has(t) ? 'video' : AUD_TYPES.has(t) ? 'audio' : 'file');
 const cleanName = (n) => String(n || '').replace(/[\u0000-\u001f\u007f\\/:*?"<>|]/g, '_').trim().slice(0, 100) || 'файл';
-const lastText = (m) => m.body || (m.file ? (m.file.kind === 'image' ? '🖼 Фото' : m.file.kind === 'video' ? '🎞 Видео' : '📎 ' + m.file.name) : '');
+const lastText = (m) => m.body || (m.file ? (m.file.kind === 'image' ? '🖼 Фото' : m.file.kind === 'video' ? '🎞 Видео' : m.file.kind === 'audio' ? '🎤 Голосовое сообщение' : '📎 ' + m.file.name) : '');
 const uploadLog = new Map();
 async function putFile(id, buf) {
   if (pool) { await pool.query('INSERT INTO files (id, data) VALUES ($1, $2)', [id, buf]); return; }
@@ -1351,7 +1642,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x'), p = url.pathname, m = req.method;
     if (m === 'GET' && p === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
-      return res.end(PAGE);
+      return res.end(PAGE.replace('__GIFTS__', () => JSON.stringify(MARKET)));
     }
     if (m === 'GET' && p === '/.well-known/assetlinks.json') { // связь сайта с Android-приложением
       let body;
@@ -1471,7 +1762,7 @@ const server = http.createServer(async (req, res) => {
       const u = userById(Number(p.split('/')[3]));
       if (!u) throw httpErr(404, 'Пользователь не найден');
       if (u.banned) return send(res, 200, pub(u));
-      return send(res, 200, { ...pub(u), stars: u.stars, giftList: u.gifts.map((g) => ({ item: g.item, at: g.at })) });
+      return send(res, 200, { ...pub(u), ...card(u), stars: u.stars, giftList: u.gifts.map((g) => ({ item: g.item, at: g.at, n: g.n })) });
     }
     if (m === 'GET' && p === '/api/conversations') return send(res, 200, conversations(me));
     if (m === 'GET' && p.startsWith('/api/messages/')) {
@@ -1485,7 +1776,7 @@ const server = http.createServer(async (req, res) => {
       const x = typeof item === 'string' && Object.hasOwn(MARKET, item) ? MARKET[item] : null;
       if (!x) throw httpErr(404, 'Такого товара нет');
       if (me.stars < x.price) throw httpErr(402, 'Недостаточно звёзд');
-      me.stars -= x.price; me.gifts.push({ item, at: Date.now() }); save();
+      me.stars -= x.price; me.gifts.push({ item, at: Date.now(), n: db.next++ }); save();
       return send(res, 200, self(me));
     }
     if (m === 'POST' && p === '/api/gift') {
@@ -1498,7 +1789,7 @@ const server = http.createServer(async (req, res) => {
       if (me.stars < x.price) throw httpErr(402, 'Недостаточно звёзд');
       const now = Date.now();
       me.stars -= x.price;
-      peer.gifts.push({ item, at: now, from: me.id });
+      peer.gifts.push({ item, at: now, from: me.id, n: db.next++ });
       const message = { id: db.next++, sender_id: me.id, recipient_id: peer.id, body: '🎁 Подарок: ' + x.name, gift: item, created_at: now, read_at: null };
       db.messages.push(message); save();
       const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer), sender_role: roleOf(me), recipient_role: roleOf(peer), sender_av: me.avv || 0, recipient_av: peer.avv || 0 };
@@ -1613,6 +1904,88 @@ const server = http.createServer(async (req, res) => {
       }
       throw httpErr(404, 'Не найдено');
     }
+    if (m === 'POST' && p === '/api/upgrade') {
+      const { stake, target } = await readBody(req);
+      const goal = typeof target === 'string' && Object.hasOwn(MARKET, target) ? MARKET[target] : null;
+      const ids = new Set(Array.isArray(stake) ? stake : []);
+      const used = me.gifts.filter((g) => ids.has(g.n));
+      if (!goal || !used.length || used.length > 6 || used.length !== ids.size) throw httpErr(400, 'Выберите подарки и цель');
+      const sum = used.reduce((s, g) => s + (MARKET[g.item] || MARKET['blue-gift']).price, 0);
+      if (goal.price <= sum) throw httpErr(400, 'Цель должна быть дороже ставки');
+      const chance = Math.min(95, 90 * sum / goal.price);
+      const roll = crypto.randomInt(0, 1000000) / 10000; // 0…100, решает только сервер
+      const won = roll < chance;
+      me.gifts = me.gifts.filter((g) => !ids.has(g.n));
+      if (won) me.gifts.push({ item: target, at: Date.now(), n: db.next++ });
+      save();
+      return send(res, 200, { won, roll, chance, user: self(me) });
+    }
+    if (m === 'POST' && p === '/api/profile/price') {
+      const price = Math.trunc(Number((await readBody(req)).price));
+      if (!(price >= 0 && price <= 10000)) throw httpErr(400, 'Цена: от 0 до 10000');
+      me.msgPrice = price; save();
+      return send(res, 200, self(me));
+    }
+    if (m === 'POST' && p === '/api/profile/delete') {
+      limit(req);
+      const { password } = await readBody(req);
+      if (isOwner(me)) throw httpErr(400, 'Главный админ не может удалить аккаунт');
+      if (!(await checkPw(String(password || ''), me.pw))) throw httpErr(403, 'Неверный пароль');
+      me.banned = true; delete me.ava; delete me.avv; delete me.admin; save();
+      broadcast({ type: 'user', user: pub(me) });
+      send(res, 200, { ok: true });
+      sockets.get(me.id)?.forEach((c) => c.socket.destroy());
+      return;
+    }
+    if (p === '/api/feed' || p.startsWith('/api/feed/')) {
+      const alive = (id) => { const u = userById(id); return u && !u.banned; };
+      const view = (x) => ({
+        id: x.id, body: x.body, file: x.file, repost: x.repost, created_at: x.created_at, author: pub(userById(x.by)),
+        likes: x.likes.length, liked: x.likes.includes(me.id), fav: x.favs.includes(me.id), views: x.views.length,
+        comments: x.comments.filter((c) => alive(c.by)).map((c) => ({ body: c.body, at: c.at, author: pub(userById(c.by)) })),
+      });
+      const add = (fields) => {
+        const now = Date.now();
+        if (db.feed.filter((x) => x.by === me.id && now - x.created_at < 60000).length >= 5) throw httpErr(429, 'Слишком часто. Подождите минуту.');
+        db.feed.push({ id: db.next++, by: me.id, created_at: now, likes: [], favs: [], views: [], comments: [], ...fields });
+        save();
+      };
+      const parts = p.split('/'); // ['', 'api', 'feed', id, action]
+      if (parts.length === 3) {
+        if (m === 'GET') {
+          const list = db.feed.filter((x) => alive(x.by)).slice(-100).reverse();
+          for (const x of list) if (!x.views.includes(me.id)) { x.views.push(me.id); save(); }
+          return send(res, 200, list.map(view));
+        }
+        if (m === 'POST') {
+          const b = await readBody(req);
+          const body = typeof b.body === 'string' ? b.body.trim() : '';
+          const f = typeof b.file === 'string' && Object.hasOwn(db.files, b.file) ? db.files[b.file] : null;
+          if (f && f.owner !== me.id) throw httpErr(403, 'Чужой файл');
+          if ((!body && !f) || body.length > 2000) throw httpErr(400, 'Пост пустой или слишком длинный');
+          add({ body, file: f ? { id: b.file, name: f.name, size: f.size, kind: f.kind } : undefined });
+          return send(res, 200, { ok: true });
+        }
+      }
+      const x = db.feed.find((y) => y.id === Number(parts[3]));
+      if (!x || !alive(x.by) || m !== 'POST') throw httpErr(404, 'Пост не найден');
+      const flip = (list) => { const i = list.indexOf(me.id); if (i < 0) list.push(me.id); else list.splice(i, 1); save(); };
+      if (parts[4] === 'heart') flip(x.likes);
+      else if (parts[4] === 'star') flip(x.favs);
+      else if (parts[4] === 'comment') {
+        const b = await readBody(req);
+        const body = typeof b.body === 'string' ? b.body.trim() : '';
+        if (!body || body.length > 500) throw httpErr(400, 'Комментарий пустой или слишком длинный');
+        if (x.comments.length >= 500) throw httpErr(400, 'Слишком много комментариев');
+        x.comments.push({ by: me.id, body, at: Date.now() }); save();
+      } else if (parts[4] === 'repost') add({ body: x.body, file: x.file, repost: userById(x.by).username });
+      else if (parts[4] === 'delete') {
+        if (x.by !== me.id && !isAdmin(me)) throw httpErr(403, 'Нет доступа');
+        db.feed = db.feed.filter((y) => y !== x); save();
+        return send(res, 200, { ok: true });
+      } else throw httpErr(404, 'Не найдено');
+      return send(res, 200, view(x));
+    }
     if (m === 'POST' && p === '/api/spin') {
       if (!me.num) {
         const taken = new Set(db.users.map((u) => u.num));
@@ -1719,6 +2092,11 @@ function onText(conn, text) {
       id: db.next++, sender_id: me.id, recipient_id: to, body, created_at: now,
       read_at: to === me.id ? now : null, // «Избранное»: сообщение сразу прочитано
     };
+    const price = to !== me.id && !isAdmin(me) ? peer.msgPrice || 0 : 0;
+    if (price) {
+      if (me.stars < price) return push(conn, { type: 'error', error: 'Сообщение стоит ' + price + ' сапфиров, а у вас меньше.' });
+      me.stars -= price; peer.stars += price; message.paid = price;
+    }
     if (f) message.file = { id: fid, name: f.name, size: f.size, type: f.type, kind: f.kind };
     db.messages.push(message); save();
     const out = { ...message, sender_name: me.username, recipient_name: peer.username, sender_admin: isAdmin(me), recipient_admin: isAdmin(peer), sender_role: roleOf(me), recipient_role: roleOf(peer), sender_av: me.avv || 0, recipient_av: peer.avv || 0 };
